@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kişisel Finans">
+  <title>Kişisel Finans v0.4</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --card-2: #F8F8FA;
+      --text: #1C1C1E;
+      --muted: #6E6E73;
+      --line: rgba(60, 60, 67, 0.13);
+      --blue: #007AFF;
+      --green: #34C759;
+      --red: #FF3B30;
+      --orange: #FF9500;
+      --purple: #AF52DE;
+      --indigo: #5856D6;
+      --teal: #00C7BE;
+      --pill: rgba(118, 118, 128, 0.12);
+      --nav-bg: rgba(255, 255, 255, 0.90);
+      --shadow: 0 3px 16px rgba(0, 0, 0, 0.05);
+    }
+    html.dark {
+      --bg: #000000;
+      --card: #1C1C1E;
+      --card-2: #2C2C2E;
+      --text: #F2F2F7;
+      --muted: #98989F;
+      --line: rgba(235, 235, 245, 0.14);
+      --blue: #0A84FF;
+      --green: #30D158;
+      --red: #FF453A;
+      --orange: #FF9F0A;
+      --purple: #BF5AF2;
+      --indigo: #5E5CE6;
+      --teal: #64D2FF;
+      --pill: rgba(118, 118, 128, 0.26);
+      --nav-bg: rgba(28, 28, 30, 0.90);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.36);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.42;
+      overscroll-behavior-y: none;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    .app-shell {
+      max-width: 490px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg);
+    }
+    @media (min-width: 530px) {
+      .app-shell { border-left: 1px solid var(--line); border-right: 1px solid var(--line); box-shadow: 0 0 42px rgba(0,0,0,0.09); }
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 8px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.45px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .quote-strip {
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--pill);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.28s ease;
+    }
+    .quote-strip span.q-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-blue { background: rgba(0,122,255,0.14); color: var(--blue); }
+    .b-green { background: rgba(52,199,89,0.16); color: var(--green); }
+    .b-red { background: rgba(255,59,48,0.15); color: var(--red); }
+    .b-orange { background: rgba(255,149,0,0.17); color: var(--orange); }
+    .b-indigo { background: rgba(88,86,214,0.16); color: var(--indigo); }
+    .b-purple { background: rgba(175,82,222,0.16); color: var(--purple); }
+    .b-teal { background: rgba(0,199,190,0.16); color: var(--teal); }
+    .b-gray { background: var(--pill); color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--pill);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text);
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+    .notif-dot {
+      position: absolute;
+      top: -2px; right: -2px;
+      min-width: 16px; height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:active, .btn:active, .pill-btn:active, .tab-item:active, .chip-btn:active { transform: scale(0.95); opacity: 0.86; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      transition: transform 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-soft { background: var(--pill); color: var(--text); }
+    .btn-soft-blue { background: rgba(0,122,255,0.13); color: var(--blue); }
+    .btn-soft-green { background: rgba(52,199,89,0.15); color: var(--green); }
+    .btn-soft-red { background: rgba(255,59,48,0.14); color: var(--red); }
+    .btn-soft-orange { background: rgba(255,149,0,0.15); color: var(--orange); }
+    .btn-block { width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 14px; }
+
+    .content {
+      flex: 1;
+      padding: 12px 13px calc(90px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .kasa-card {
+      border-radius: 22px;
+      padding: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, #0F2027 0%, #203A43 52%, #2C5364 100%);
+      box-shadow: 0 10px 26px rgba(15, 32, 39, 0.25);
+    }
+    html.dark .kasa-card {
+      background: linear-gradient(135deg, #0A3D62 0%, #1E3799 100%);
+    }
+    .kasa-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; margin: 3px 0 8px; font-variant-numeric: tabular-nums; }
+    .kasa-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .kasa-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 8px 6px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .hero-box {
+      background: rgba(255,255,255,0.11);
+      border-radius: 12px;
+      padding: 7px 10px;
+      text-align: left;
+      color: #fff;
+    }
+    .hero-box span { display: block; font-size: 10.5px; opacity: 0.82; }
+    .hero-box strong { font-size: 13px; font-weight: 800; }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+    }
+    .card.overdue-card {
+      border: 1.5px solid rgba(255, 59, 48, 0.55);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .scroll-pills {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .scroll-pills::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .pill-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .chip-btn {
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow);
+    }
+
+    .segmented {
+      display: grid;
+      background: var(--pill);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+    }
+    .seg-2 { grid-template-columns: 1fr 1fr; }
+    .seg-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seg-btn {
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+    .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .cat-avatar {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; flex-shrink: 0; line-height: 1.05;
+    }
+    .cat-avatar small { font-size: 8px; opacity: 0.88; font-weight: 700; }
+    .cat-avatar span { font-size: 13px; }
+    .item-title { font-size: 13.5px; font-weight: 700; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sub-box {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 9px 10px;
+      margin-top: 9px;
+    }
+    .late-box {
+      background: rgba(255, 59, 48, 0.09);
+      border: 1px solid rgba(255, 59, 48, 0.30);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+    .progress-track { width: 100%; height: 7px; background: var(--pill); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--indigo); transition: width 0.25s ease; }
+    .card-footer {
+      margin-top: 10px; padding-top: 9px;
+      border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap;
+    }
+    .list-divide > div + div { border-top: 1px solid var(--line); }
+    .compact-row { padding: 10px 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .section-head { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 0 3px; }
+    .stepper { display: inline-flex; align-items: center; gap: 5px; }
+    .step-btn {
+      width: 23px; height: 23px; border-radius: 7px;
+      background: var(--pill); font-weight: 800; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* 5 SEKMELİ iOS ALT BAR */
+    .tabbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      max-width: 490px; margin: 0 auto;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 5px 2px calc(5px + env(safe-area-inset-bottom, 4px));
+    }
+    .tab-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 3px 1px; color: var(--muted); position: relative;
+      font-size: 9.8px; font-weight: 700; letter-spacing: -0.2px;
+    }
+    .tab-item.active { color: var(--blue); }
+    .tab-badge {
+      position: absolute; top: 0; right: 14%;
+      min-width: 15px; height: 15px; padding: 0 3.5px;
+      border-radius: 999px; background: var(--red); color: #fff;
+      font-size: 9.5px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* TEK DİNAMİK iOS BOTTOM SHEET MODAL */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.50);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 490px;
+      max-height: 90vh;
+      background: var(--bg);
+      border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.28);
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 38px; height: 5px; border-radius: 99px; background: var(--line); margin: 8px auto 3px; }
+    .sheet-header {
+      padding: 7px 15px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sheet-body {
+      padding: 14px 15px calc(24px + env(safe-area-inset-bottom, 8px));
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .form-group {
+      background: var(--card);
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .field { padding: 9px 12px; }
+    .field + .field { border-top: 1px solid var(--line); }
+    .field label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%; border: none; background: transparent;
+      font-size: 14.5px; font-weight: 700; outline: none; padding: 2px 0;
+    }
+    .field input.lg { font-size: 21px; font-weight: 800; color: var(--blue); }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: var(--card); border-radius: 13px; border: 1px solid var(--line);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
+
+    .dialog-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.52);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .dialog-overlay.open { display: flex; }
+    .dialog-box {
+      width: 100%; max-width: 310px;
+      background: var(--card);
+      border-radius: 18px; overflow: hidden; text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.32);
+    }
+    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+    .dialog-actions button { padding: 13px; font-size: 14px; font-weight: 700; }
+    .dialog-actions button + button { border-left: 1px solid var(--line); }
+
+    .toast {
+      position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translate(-50%, -90px);
+      z-index: 70;
+      background: #1C1C1E; color: #fff;
+      padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      transition: transform 0.24s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    html.dark .toast { background: #F2F2F7; color: #1C1C1E; }
+    .toast.show { transform: translate(-50%, 0); }
+    svg.ico { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0; }
+    svg.ico-sm { width: 14px; height: 14px; }
+
+    /* TEMİZ YAZDIRMA / PDF EKSTRE STİLİ */
+    @media print {
+      .topbar, .tabbar, .overlay, .dialog-overlay, .no-print { display: none !important; }
+      body, .app-shell, .card { background: #fff !important; color: #000 !important; box-shadow: none !important; max-width: 100% !important; }
+      .content { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ÜST BAR: KİŞİSEL FİNANS v0.4 + CANLI ONLINE SAAT + MOTİVASYON SÖZÜ -->
+    <header class="topbar">
+      <div class="top-row">
+        <div>
+          <h1 class="brand-title">
+            <span>Kişisel Finans</span>
+            <span class="badge b-blue">v0.4</span>
+          </h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" data-action="open-reminders" aria-label="Bildirimler" id="bellBtn"></button>
+          <button class="icon-btn" data-action="toggle-theme" aria-label="Tema" id="themeBtn"></button>
+          <button class="icon-btn" data-action="open-settings" aria-label="Ayarlar" id="settingsBtn"></button>
+        </div>
+      </div>
+      <div class="clock-bar">
+        <span id="liveClockText">-- --- ---- • --:--:--</span>
+        <span id="syncStatusBadge" class="badge b-gray" style="padding:1px 7px;font-size:10px;">● Cihaz Saati</span>
+      </div>
+      <div class="quote-strip" data-action="next-quote" title="Değiştirmek için dokunun">
+        <span id="quoteText" class="q-text">“Küçük adımlar, büyük yükleri hafifletir.”</span>
+        <span style="font-size:10px;color:var(--muted);flex-shrink:0;">✦</span>
+      </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main id="mainView" class="content">
+      <div class="card">Yükleniyor...</div>
+    </main>
+
+    <!-- 5 SEKMELİ iOS TAB BAR -->
+    <nav class="tabbar">
+      <button class="tab-item active" data-action="switch-tab" data-tab="summary" id="tab-summary"></button>
+      <button class="tab-item" data-action="switch-tab" data-tab="obligations" id="tab-obligations"></button>
+      <button class="tab-item" data-action="switch-tab" data-tab="daily" id="tab-daily"></button>
+      <button class="tab-item" data-action="switch-tab" data-tab="incomes" id="tab-incomes"></button>
+      <button class="tab-item" data-action="switch-tab" data-tab="statement" id="tab-statement"></button>
+    </nav>
+  </div>
+
+  <!-- TEK DİNAMİK iOS BOTTOM SHEET MODAL -->
+  <div id="sheetOverlay" class="overlay" data-action="backdrop-close">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <button class="btn btn-soft" data-action="close-sheet">Kapat</button>
+        <strong id="sheetTitle" style="font-size:14px;">İşlem</strong>
+        <span style="width:50px;"></span>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ONAY KUTUSU -->
+  <div id="confirmOverlay" class="dialog-overlay">
+    <div class="dialog-box">
+      <div style="padding:18px 16px;">
+        <strong id="confirmTitle" style="font-size:15px;display:block;margin-bottom:6px;">Onay</strong>
+        <p id="confirmDesc" style="font-size:12.5px;color:var(--muted);margin:0;"></p>
+      </div>
+      <div class="dialog-actions">
+        <button data-action="cancel-confirm" style="color:var(--blue);">Vazgeç</button>
+        <button data-action="accept-confirm" id="confirmOkBtn" style="color:var(--red);">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST & YEDEK DOSYA GİRİŞİ -->
+  <div id="toastEl" class="toast">Güncellendi</div>
+  <textarea id="copyHelper" style="position:fixed;left:-9999px;top:-9999px;" readonly></textarea>
+  <input type="file" id="importFile" accept=".json" style="display:none;">
+
+  <script>
+  (function() {
+    'use strict';
+
+    /* =====================================================================
+       1. KORUMALI SAFESTORE (localStorage + Bellek Yedekli, Çökme Korumalı)
+       ===================================================================== */
+    var memStore = {};
+    var STORAGE_KEY = 'kisisel_finans_v04';
+    var THEME_KEY = 'kisisel_finans_theme_v04';
+
+    var SafeStore = {
+      get: function(k) {
+        try {
+          var v = window.localStorage.getItem(k);
+          if (v !== null) return v;
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+      },
+      set: function(k, v) {
+        memStore[k] = String(v);
+        try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+    };
+
+    /* =====================================================================
+       2. INLINE SVG İKONLAR & KISA MOTİVE EDİCİ SÖZLER
+       ===================================================================== */
+    var ICONS = {
+      kasa: '<rect x="2" y="5" width="20" height="15" rx="2.5"/><path d="M16 12.5h4"/><circle cx="16" cy="12.5" r="1"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
+      bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      income: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+      report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+      bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+      moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>'
+    };
+    function icon(name, sm) {
+      return '<svg class="ico' + (sm ? ' ico-sm' : '') + '" viewBox="0 0 24 24">' + (ICONS[name] || ICONS.kasa) + '</svg>';
+    }
+
+    var QUOTES = [
+      'Küçük adımlar, büyük yükleri hafifletir.',
+      'Her ödenen taksit, yarına açılan bir nefestir.',
+      'Planlı olmak yarı yolda bırakmaz.',
+      'Bugünün disiplini, yarının huzurudur.',
+      'Azalan her borç, artan özgürlüktür.',
+      'Sabır ve düzen en güçlü sermayedir.',
+      'Nereye gittiğini bilen para, bereketini korur.',
+      'Zor aylar geçer, kurduğun düzen kalır.',
+      'Kasadaki netlik, zihindeki dinginliktir.',
+      'Erken kapatılan her faiz, kendine verdiğin ikramiyedir.',
+      'Bütçeni yönetmek, zamanını ve emeğini korumaktır.',
+      'Büyük hedefler, her ay tutturulan küçük hesaplarla kazanılır.',
+      'Kontrol edilen borç korkutmaz, yol gösterir.',
+      'Bugün yazılan her harcama, ay sonundaki sürprizi bitirir.',
+      'Haziran kapısı yaklaşıyor; her taksit seni rahatlığa taşıyor.',
+      'Gelirini bilmek güç, giderini yönetmek ustalıktır.'
+    ];
+
+    var EXPENSE_CATS = [
+      { id: 'akaryakit', label: 'Akaryakıt', emoji: '⛽', color: '#FF9500' },
+      { id: 'yemek', label: 'Yemek', emoji: '🍽️', color: '#FF3B30' },
+      { id: 'sigara', label: 'Sigara', emoji: '🚬', color: '#8E8E93' },
+      { id: 'aburcubur', label: 'Abur Cubur', emoji: '🍫', color: '#AF52DE' },
+      { id: 'market', label: 'Market', emoji: '🛒', color: '#34C759' },
+      { id: 'kahve', label: 'Kahve / İçecek', emoji: '☕', color: '#A2845E' },
+      { id: 'ulasim', label: 'Ulaşım', emoji: '🚌', color: '#007AFF' },
+      { id: 'aktivite', label: 'Aktivite', emoji: '🎯', color: '#00C7BE' },
+      { id: 'diger', label: 'Diğer', emoji: '📦', color: '#5856D6' }
+    ];
+    function getCatInfo(catId) {
+      for (var i = 0; i < EXPENSE_CATS.length; i++) {
+        if (EXPENSE_CATS[i].id === catId) return EXPENSE_CATS[i];
+      }
+      return EXPENSE_CATS[EXPENSE_CATS.length - 1];
+    }
+
+    /* =====================================================================
+       3. ÇEVRİMİÇİ (ONLINE) TARİH & SAAT SENKRONİZASYONU + TARİH MOTORU
+       ===================================================================== */
+    var MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    var SHORT_MONTHS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+    var DAYS_TR = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+
+    var clockState = {
+      offsetMs: 0,
+      isOnline: false,
+      lastDateKey: ''
+    };
+
+    function getNow() {
+      return new Date(Date.now() + clockState.offsetMs);
+    }
+
+    // Europe/Istanbul saat diliminde YYYY-MM-DD ve parçaları döndürür
+    function getIstanbulParts(dateObj) {
+      var d = dateObj || getNow();
+      try {
+        var fmtParts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Europe/Istanbul',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).formatToParts(d);
+        var map = {};
+        for (var i = 0; i < fmtParts.length; i++) map[fmtParts[i].type] = fmtParts[i].value;
+        var y = parseInt(map.year, 10), m = parseInt(map.month, 10), day = parseInt(map.day, 10);
+        var iso = map.year + '-' + map.month + '-' + map.day;
+        var wd = new Date(y, m - 1, day).getDay();
+        return {
+          year: y, month: m, day: day,
+          hour: map.hour === '24' ? '00' : map.hour,
+          minute: map.minute, second: map.second,
+          iso: iso, ym: map.year + '-' + map.month, weekday: wd
+        };
+      } catch (e) {
+        var y2 = d.getFullYear(), m2 = d.getMonth() + 1, d2 = d.getDate();
+        var mm = m2 < 10 ? '0' + m2 : '' + m2;
+        var dd = d2 < 10 ? '0' + d2 : '' + d2;
+        return {
+          year: y2, month: m2, day: d2,
+          hour: ('0' + d.getHours()).slice(-2),
+          minute: ('0' + d.getMinutes()).slice(-2),
+          second: ('0' + d.getSeconds()).slice(-2),
+          iso: y2 + '-' + mm + '-' + dd, ym: y2 + '-' + mm, weekday: d.getDay()
+        };
+      }
+    }
+
+    function updateClockDOM() {
+      var p = getIstanbulParts();
+      var el = document.getElementById('liveClockText');
+      if (el) {
+        el.textContent = p.day + ' ' + SHORT_MONTHS[p.month - 1] + ' ' + p.year + ' ' + DAYS_TR[p.weekday] + ' • ' + p.hour + ':' + p.minute + ':' + p.second;
+      }
+      var b = document.getElementById('syncStatusBadge');
+      if (b) {
+        b.className = 'badge ' + (clockState.isOnline ? 'b-green' : 'b-gray');
+        b.textContent = clockState.isOnline ? '● Çevrimiçi Saat' : '● Cihaz Saati';
+      }
+      if (clockState.lastDateKey && clockState.lastDateKey !== p.iso) {
+        clockState.lastDateKey = p.iso;
+        render();
+      } else if (!clockState.lastDateKey) {
+        clockState.lastDateKey = p.iso;
+      }
+    }
+
+    function fetchWithTimeout(url, ms) {
+      return new Promise(function(resolve, reject) {
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function() {
+          if (ctrl) ctrl.abort();
+          reject(new Error('timeout'));
+        }, ms || 3000);
+        fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+          .then(function(r) { clearTimeout(timer); return r.ok ? r.json() : Promise.reject(new Error('http')); })
+          .then(resolve)
+          .catch(function(err) { clearTimeout(timer); reject(err); });
+      });
+    }
+
+    function syncOnlineTime(manualNotify) {
+      fetchWithTimeout('https://worldtimeapi.org/api/timezone/Europe/Istanbul', 3000)
+        .then(function(data) {
+          var serverMs = data.unixtime ? (data.unixtime * 1000) : Date.parse(data.datetime);
+          if (!isNaN(serverMs)) {
+            clockState.offsetMs = serverMs - Date.now();
+            clockState.isOnline = true;
+            updateClockDOM();
+            render();
+            if (manualNotify) toast('Çevrimiçi İstanbul saati eşitlendi ✓');
+          }
+        })
+        .catch(function() {
+          return fetchWithTimeout('https://timeapi.io/api/time/current/zone?timeZone=Europe/Istanbul', 3000)
+            .then(function(data2) {
+              if (data2 && data2.dateTime) {
+                // Europe/Istanbul UTC+03:00
+                var cleanIso = data2.dateTime.split('.')[0] + '+03:00';
+                var serverMs2 = Date.parse(cleanIso);
+                if (!isNaN(serverMs2)) {
+                  clockState.offsetMs = serverMs2 - Date.now();
+                  clockState.isOnline = true;
+                  updateClockDOM();
+                  render();
+                  if (manualNotify) toast('Çevrimiçi saat yedek sunucudan eşitlendi ✓');
+                }
+              }
+            })
+            .catch(function() {
+              clockState.isOnline = false;
+              updateClockDOM();
+              if (manualNotify) toast('Çevrimdışı: Cihaz saati kullanılıyor');
+            });
+        });
+    }
+
+    /* =====================================================================
+       4. MATEMATİK VE TARİH HESAPLAMA YARDIMCILARI
+       ===================================================================== */
+    var numFmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var shortFmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+    function r2(n) { return Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100; }
+    function pos(n) { return Math.max(0, r2(n)); }
+    function fmt(n, shortMode) {
+      var val = r2(n);
+      if (Math.abs(val) < 0.005) val = 0;
+      return (shortMode ? shortFmt.format(val) : numFmt.format(val)) + ' ₺';
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function clampDay(year, month1Based, day) {
+      var maxD = new Date(year, month1Based, 0).getDate();
+      return Math.min(Math.max(1, parseInt(day, 10) || 1), maxD);
+    }
+    function buildIsoDate(year, month1, day) {
+      var sd = clampDay(year, month1, day);
+      return year + '-' + ('0' + month1).slice(-2) + '-' + ('0' + sd).slice(-2);
+    }
+    function parseIsoLocal(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return null;
+      var pts = isoStr.split('-');
+      if (pts.length !== 3) return null;
+      return { y: parseInt(pts[0], 10), m: parseInt(pts[1], 10), d: parseInt(pts[2], 10) };
+    }
+    function advanceIsoByOneMonth(isoStr, anchorDay) {
+      var p = parseIsoLocal(isoStr) || getIstanbulParts();
+      var nm = p.m + 1, ny = p.y;
+      if (nm > 12) { nm = 1; ny++; }
+      return buildIsoDate(ny, nm, anchorDay || p.d);
+    }
+    // Bugün ile hedef YYYY-MM-DD arasındaki net gün farkı (negatifse gecikmiş gün sayısı)
+    function daysFromToday(targetIso) {
+      var p = parseIsoLocal(targetIso);
+      if (!p) return 999;
+      var nowP = getIstanbulParts();
+      var tUtc = Date.UTC(p.y, p.m - 1, p.d);
+      var nUtc = Date.UTC(nowP.year, nowP.month - 1, nowP.day);
+      return Math.round((tUtc - nUtc) / 86400000);
+    }
+    function formatIsoTR(isoStr) {
+      var p = parseIsoLocal(isoStr);
+      if (!p) return isoStr || '';
+      return p.d + ' ' + SHORT_MONTHS[p.m - 1] + ' ' + p.y;
+    }
+    function formatYmTR(ym) {
+      if (!ym) return '';
+      var pts = ym.split('-');
+      var y = parseInt(pts[0], 10), m = parseInt(pts[1], 10);
+      return MONTHS[(m || 1) - 1] + ' ' + y;
+    }
+
+    /* =====================================================================
+       5. KULLANICININ GERÇEK VERİLERİYLE HAZIR BAŞLANGIÇ VERİSİ (v0.4)
+       ===================================================================== */
+    function getDefaultData() {
+      var nowP = getIstanbulParts();
+      return {
+        version: '0.4',
+        kasaBalance: 14500.00,
+        selectedStatementYm: nowP.ym,
+        simCash: 30100,
+        market: {
+          balance: 0,
+          nextDueDate: '2026-12-31',
+          logs: []
+        },
+        incomes: [
+          { id: 'in_maas', title: 'Aylık Net Maaş', amount: 45000, day: 15, customDate: '', frequency: 'recurring', receivedYm: '', note: 'Her ayın 15\'i ana maaş' },
+          { id: 'in_mesai', title: 'Mesai Ücreti', amount: 17000, isOvertime: true, hours: 85, hourlyRate: 200, day: 15, customDate: '', frequency: 'recurring', receivedYm: '', note: '85 saat × 200 ₺ saatlik ücret' },
+          { id: 'in_yol', title: 'Yol Ücreti', amount: 3650, day: 15, customDate: '', frequency: 'recurring', receivedYm: '', note: 'Maaşla yatan yol desteği' },
+          { id: 'in_yemek', title: 'Yemek Ücreti', amount: 7000, day: 15, customDate: '', frequency: 'recurring', receivedYm: '', note: 'Aylık yemek desteği' },
+          { id: 'in_tel', title: 'Telefon Faturası Desteği', amount: 1500, day: 15, customDate: '', frequency: 'recurring', receivedYm: '', note: 'İşyeri telefon faturası desteği' },
+          { id: 'in_kira1', title: 'Ahmet Bey Kira Geliri', amount: 25000, day: 24, customDate: '', frequency: 'recurring', receivedYm: '', note: 'Her ayın 24\'ü kira ödemesi' },
+          { id: 'in_kira2', title: 'Serkan Bey Kira Geliri', amount: 22500, day: 25, customDate: '', frequency: 'recurring', receivedYm: '', note: 'Her ayın 25\'i kira ödemesi' }
+        ],
+        obligations: [
+          // A) 4 İHTİYAÇ KREDİSİ (Gecikme Faizi + Erken Kapama Destekli)
+          {
+            id: 'ln_akbank', type: 'loan', title: 'Akbank İhtiyaç Kredisi (Annem Adına)',
+            principal: 400000, totalMonths: 8, paidMonths: 1, monthlyInstallment: 61706.22,
+            installmentPrincipal: 44130.00, interestRate: 3.78, customDailyLateFee: 0,
+            earlyPayoff: 368500.00, baseEarlyPayoff: 368500.00, basePaidMonths: 1, manualEarly: false,
+            day: 19, nextDueDate: '2026-12-19',
+            note: 'Hesaba geçen ~375.500 ₺ • Son taksit: 19 Haz 2027'
+          },
+          {
+            id: 'ln_gar1', type: 'loan', title: 'Garanti BBVA Kredi (392-8210396)', accountNo: '392-8210396',
+            principal: 60000, totalMonths: 24, paidMonths: 1, monthlyInstallment: 4794.89,
+            installmentPrincipal: 1246.60, interestRate: 4.64, customDailyLateFee: 0,
+            earlyPayoff: 60835.00, baseEarlyPayoff: 60835.00, basePaidMonths: 1, manualEarly: false,
+            day: 13, nextDueDate: '2027-01-13',
+            note: '60.000 ₺ / 24 Ay • %4,64 akdi faiz'
+          },
+          {
+            id: 'ln_gar2', type: 'loan', title: 'Garanti BBVA Kredi (392-8210656)', accountNo: '392-8210656',
+            principal: 60000, totalMonths: 36, paidMonths: 1, monthlyInstallment: 3750.36,
+            installmentPrincipal: 622.49, interestRate: 4.05, customDailyLateFee: 0,
+            earlyPayoff: 60972.57, baseEarlyPayoff: 60972.57, basePaidMonths: 1, manualEarly: false,
+            day: 15, nextDueDate: '2027-01-15',
+            note: '60.000 ₺ / 36 Ay • %4,05 akdi faiz'
+          },
+          {
+            id: 'ln_gar3', type: 'loan', title: 'Garanti BBVA Kredi (392-8211465)', accountNo: '392-8211465',
+            principal: 30000, totalMonths: 24, paidMonths: 1, monthlyInstallment: 2397.44,
+            installmentPrincipal: 401.88, interestRate: 4.64, customDailyLateFee: 0,
+            earlyPayoff: 30071.13, baseEarlyPayoff: 30071.13, basePaidMonths: 1, manualEarly: false,
+            day: 19, nextDueDate: '2027-01-19',
+            note: '30.000 ₺ / 24 Ay • %4,64 faiz • 1. Erken Kapama Hedefi'
+          },
+          // B) KREDİ KARTI & AVANS HESAP (KMH)
+          {
+            id: 'cc_1', type: 'card', title: 'Kredi Kartı',
+            totalDebt: 40000, statementDebt: 40000, statementDay: 19, day: 29,
+            nextDueDate: '2027-01-29', minRate: 0.20, customMin: 0, interestRate: 4.25,
+            paidThisCycle: 0, note: 'Ekstre kesim: Ayın 19\'u • Son ödeme: Ayın 29\'u'
+          },
+          {
+            id: 'kmh_1', type: 'kmh', title: 'Avans Hesap (KMH)',
+            limit: 50000, totalDebt: 50000, minAmount: 5732.00, interestRate: 4.08,
+            day: 30, nextDueDate: '2027-01-30', paidThisCycle: 0,
+            note: '50.000 ₺ Limit • %4,08 aylık akdi (%5,304 vergili) faiz'
+          },
+          // C) FATURALAR & SABİT ÖDEMELER (Toplam 51.573 ₺)
+          { id: 'bl_hat534', type: 'bill', title: '0534 274 75 60 Hat Tarifesi', amount: 1500, day: 30, nextDueDate: '2026-12-30', note: 'Her ayın 30\'u tarife yenileme' },
+          { id: 'bl_igdas', type: 'bill', title: 'İGDAŞ Doğalgaz', amount: 7524, day: 31, nextDueDate: '2026-12-31', note: 'Her ayın 31\'i son ödeme' },
+          { id: 'bl_iski', type: 'bill', title: 'İSKİ Su', amount: 739, day: 31, nextDueDate: '2026-12-31', note: 'Her ayın 31\'i son ödeme' },
+          { id: 'bl_turknet', type: 'bill', title: 'TurkNet İnternet', amount: 1160, day: 31, nextDueDate: '2026-12-31', note: 'Her ayın 31\'i son ödeme' },
+          { id: 'bl_enerji', type: 'bill', title: 'Enerjisa Elektrik', amount: 500, day: 4, nextDueDate: '2027-01-04', note: 'Her ayın 4\'ü son ödeme' },
+          { id: 'bl_kira', type: 'bill', title: 'Ev Kirası', amount: 35000, day: 20, nextDueDate: '2027-01-20', note: 'Her ayın 20\'si kira ödemesi' },
+          { id: 'bl_hat530', type: 'bill', title: '0530 596 34 80 Hat Tarifesi', amount: 1500, day: 20, nextDueDate: '2027-01-20', note: 'Her ayın 20\'si tarife yenileme' },
+          { id: 'bl_abonman', type: 'bill', title: 'Aylık Abonman', amount: 3650, day: 28, nextDueDate: '2027-01-28', note: 'Her ayın 28\'i ulaşım abonmanı' }
+        ],
+        expenses: [],
+        activities: [
+          { id: 'act_1', title: 'Araç Bakım / Akaryakıt Planı', date: nowP.iso, estCost: 3000, actualCost: 0, status: 'planned', note: 'Aylık yakıt ve kontrol' }
+        ],
+        ledger: []
+      };
+    }
+
+    var app = {
+      tab: 'summary',
+      obFilter: 'all',
+      dailySub: 'expenses',
+      expCatFilter: 'all',
+      stmtSub: 'report',
+      quoteIdx: 0,
+      confirmFn: null,
+      startupAlertShown: false,
+      data: getDefaultData()
+    };
+
+    function loadState() {
+      var raw = SafeStore.get(STORAGE_KEY);
+      if (raw) {
+        try {
+          var p = JSON.parse(raw);
+          if (p && Array.isArray(p.incomes) && Array.isArray(p.obligations)) {
+            if (!Array.isArray(p.expenses)) p.expenses = [];
+            if (!Array.isArray(p.activities)) p.activities = [];
+            if (!Array.isArray(p.ledger)) p.ledger = [];
+            if (!p.market) p.market = { balance: 0, nextDueDate: '2026-12-31', logs: [] };
+            if (typeof p.kasaBalance !== 'number') p.kasaBalance = 0;
+            if (!p.selectedStatementYm) p.selectedStatementYm = getIstanbulParts().ym;
+            app.data = p;
+            return;
+          }
+        } catch (e) {}
+      }
+      saveState();
+    }
+
+    function saveState() {
+      SafeStore.set(STORAGE_KEY, JSON.stringify(app.data));
+    }
+
+    function addLedgerEntry(entry) {
+      var nowP = getIstanbulParts();
+      var dt = entry.date || nowP.iso;
+      app.data.ledger.unshift({
+        id: 'lg_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        date: dt,
+        ym: dt.slice(0, 7),
+        kind: entry.kind || 'expense', // income | bill | debt | expense | activity | kasa
+        category: entry.category || 'diger',
+        title: entry.title || 'İşlem',
+        amount: r2(entry.amount || 0),
+        lateFee: r2(entry.lateFee || 0),
+        viaKasa: !!entry.viaKasa,
+        note: entry.note || ''
+      });
+    }
+
+    /* =====================================================================
+       6. GÜNLÜK GECİKME FAİZİ, ERKEN KAPAMA VE BORÇ HESAPLAMA MOTORU
+       ===================================================================== */
+    function calcLoanDailyLateFee(ob) {
+      if (ob.customDailyLateFee && Number(ob.customDailyLateFee) > 0) {
+        return r2(ob.customDailyLateFee);
+      }
+      // Türkiye mevzuatı: geciken taksit anapara payı × (akdi faiz × 1.30 gecikme çarpanı) × 1.30 (KKDF+BSMV) / 30 gün
+      var inst = pos(ob.monthlyInstallment);
+      var prinPart = pos(ob.installmentPrincipal) > 0 ? pos(ob.installmentPrincipal) : r2(inst * 0.55);
+      var mRate = (Number(ob.interestRate) || 4.0) / 100;
+      var daily = (prinPart * mRate * 1.30 * 1.30) / 30;
+      // Eğer çok düşük anapara paylı ilk taksitse minimum anlamlı bankacılık gecikme tabanı
+      var floorDaily = (inst * mRate * 1.30) / 90;
+      return r2(Math.max(daily, floorDaily));
+    }
+
+    function evalLoan(ob) {
+      var totalM = Math.max(1, parseInt(ob.totalMonths, 10) || 1);
+      var paidM = Math.min(totalM, Math.max(0, parseInt(ob.paidMonths, 10) || 0));
+      var remM = Math.max(0, totalM - paidM);
+      var inst = pos(ob.monthlyInstallment);
+      var remTotal = r2(remM * inst);
+      var isCompleted = remM <= 0;
+
+      var early = 0;
+      if (!isCompleted) {
+        if (ob.manualEarly && ob.earlyPayoff > 0) {
+          early = Math.min(remTotal, pos(ob.earlyPayoff));
+        } else if (ob.baseEarlyPayoff > 0) {
+          var anchorRem = Math.max(1, totalM - (parseInt(ob.basePaidMonths, 10) || 0));
+          var effRate = ((Number(ob.interestRate) || 0) / 100) * 1.30;
+          if (effRate > 0) {
+            var pvNow = inst * (1 - Math.pow(1 + effRate, -remM)) / effRate;
+            var pvBase = inst * (1 - Math.pow(1 + effRate, -anchorRem)) / effRate;
+            var ratio = pvBase > 0 ? (ob.baseEarlyPayoff / pvBase) : 1;
+            early = r2(Math.min(remTotal, pvNow * ratio));
+          } else {
+            early = r2(Math.min(remTotal, ob.baseEarlyPayoff * (remM / anchorRem)));
+          }
+        } else {
+          early = r2(remTotal * 0.68);
+        }
+      }
+
+      var daysLeft = isCompleted ? 999 : daysFromToday(ob.nextDueDate);
+      var overdueDays = (!isCompleted && daysLeft < 0) ? Math.abs(daysLeft) : 0;
+      var dailyLate = isCompleted ? 0 : calcLoanDailyLateFee(ob);
+      var accruedLateFee = r2(overdueDays * dailyLate);
+      var fiveDaySample = r2(5 * dailyLate);
+      var dueWithLate = isCompleted ? 0 : r2(inst + accruedLateFee);
+
+      return {
+        totalM: totalM,
+        paidM: paidM,
+        nextNo: Math.min(totalM, paidM + 1),
+        remM: remM,
+        remTotal: remTotal,
+        earlyPayoff: r2(early + accruedLateFee),
+        interestSaved: pos(remTotal - early),
+        daysLeft: daysLeft,
+        overdueDays: overdueDays,
+        dailyLate: dailyLate,
+        accruedLateFee: accruedLateFee,
+        fiveDaySample: fiveDaySample,
+        dueNow: dueWithLate,
+        isDone: isCompleted
+      };
+    }
+
+    function evalObligation(ob) {
+      if (ob.type === 'loan') {
+        var l = evalLoan(ob);
+        return {
+          due: l.dueNow,
+          baseDue: l.isDone ? 0 : pos(ob.monthlyInstallment),
+          lateFee: l.accruedLateFee,
+          dailyLate: l.dailyLate,
+          overdueDays: l.overdueDays,
+          daysLeft: l.daysLeft,
+          overallDebt: r2(l.remTotal + l.accruedLateFee),
+          earlyDebt: l.earlyPayoff,
+          isDone: l.isDone,
+          loan: l
+        };
+      }
+      if (ob.type === 'card') {
+        var tot = pos(ob.totalDebt);
+        var paidC = pos(ob.paidThisCycle);
+        var stmt = Math.max(pos(ob.statementDebt || tot), tot);
+        var minTarget = ob.customMin > 0 ? Math.min(stmt, pos(ob.customMin)) : r2(stmt * (Number(ob.minRate) || 0.20));
+        var remMin = pos(Math.min(tot, minTarget - paidC));
+        var dLeft = tot <= 0.01 || remMin <= 0.01 ? 999 : daysFromToday(ob.nextDueDate);
+        var ovDays = dLeft < 0 ? Math.abs(dLeft) : 0;
+        var dailyCardLate = r2((remMin * ((Number(ob.interestRate) || 4.25) / 100) * 1.30 * 1.30) / 30);
+        var cardLate = ovDays > 0 ? r2(ovDays * dailyCardLate) : 0;
+        return {
+          due: r2(remMin + cardLate),
+          baseDue: remMin,
+          minTarget: minTarget,
+          lateFee: cardLate,
+          dailyLate: dailyCardLate,
+          overdueDays: ovDays,
+          daysLeft: dLeft,
+          overallDebt: r2(tot + cardLate),
+          earlyDebt: r2(tot + cardLate),
+          isDone: tot <= 0.01 || remMin <= 0.01
+        };
+      }
+      if (ob.type === 'kmh') {
+        var kDebt = pos(ob.totalDebt);
+        var kPaid = pos(ob.paidThisCycle);
+        var kMin = Math.min(kDebt > 0 ? kDebt : pos(ob.minAmount), pos(ob.minAmount || 5732));
+        var kRem = pos(kMin - kPaid);
+        var kdLeft = kDebt <= 0.01 || kRem <= 0.01 ? 999 : daysFromToday(ob.nextDueDate);
+        var kOv = kdLeft < 0 ? Math.abs(kdLeft) : 0;
+        var effPct = r2((Number(ob.interestRate) || 4.08) * 1.30);
+        var kDailyLate = r2((kRem * ((Number(ob.interestRate) || 4.08) / 100) * 1.30 * 1.30) / 30);
+        var kLate = kOv > 0 ? r2(kOv * kDailyLate) : 0;
+        return {
+          due: r2(kRem + kLate),
+          baseDue: kRem,
+          minTarget: kMin,
+          effPct: effPct,
+          monthlyInterestCost: r2(kDebt * (effPct / 100)),
+          lateFee: kLate,
+          dailyLate: kDailyLate,
+          overdueDays: kOv,
+          daysLeft: kdLeft,
+          overallDebt: r2(kDebt + kLate),
+          earlyDebt: r2(kDebt + kLate),
+          isDone: kDebt <= 0.01 || kRem <= 0.01
+        };
+      }
+      if (ob.type === 'personal') {
+        var pAmt = pos(ob.amount);
+        var pdLeft = pAmt <= 0.01 ? 999 : daysFromToday(ob.nextDueDate);
+        return {
+          due: pAmt, baseDue: pAmt, lateFee: 0, dailyLate: 0,
+          overdueDays: pdLeft < 0 ? Math.abs(pdLeft) : 0,
+          daysLeft: pdLeft, overallDebt: pAmt, earlyDebt: pAmt, isDone: pAmt <= 0.01
+        };
+      }
+      // Fatura & Kira (bill)
+      var bAmt = pos(ob.amount);
+      var bdLeft = daysFromToday(ob.nextDueDate);
+      return {
+        due: bAmt, baseDue: bAmt, lateFee: 0, dailyLate: 0,
+        overdueDays: bdLeft < 0 ? Math.abs(bdLeft) : 0,
+        daysLeft: bdLeft, overallDebt: 0, earlyDebt: 0, isDone: false
+      };
+    }
+
+    // 7 GÜN VE ALTINDAKİLER + GECİKENLER LİSTESİ (HER GİRİŞ BİLDİRİMİ İÇİN)
+    function getAlerts() {
+      var overdue = [];
+      var upcoming7 = [];
+      for (var i = 0; i < app.data.obligations.length; i++) {
+        var ob = app.data.obligations[i];
+        var ev = evalObligation(ob);
+        if (ev.isDone || ev.due <= 0.01) continue;
+        if (ev.daysLeft < 0) {
+          overdue.push({ ob: ob, ev: ev });
+        } else if (ev.daysLeft <= 7) {
+          upcoming7.push({ ob: ob, ev: ev });
+        }
+      }
+      if (app.data.market.balance > 0) {
+        var md = daysFromToday(app.data.market.nextDueDate || getIstanbulParts().iso);
+        var mFake = { id: 'market_box', type: 'market', title: 'Market / Veresiye Borcu', nextDueDate: app.data.market.nextDueDate };
+        var mEv = { due: pos(app.data.market.balance), lateFee: 0, overdueDays: md < 0 ? Math.abs(md) : 0, daysLeft: md };
+        if (md < 0) overdue.push({ ob: mFake, ev: mEv });
+        else if (md <= 7) upcoming7.push({ ob: mFake, ev: mEv });
+      }
+      overdue.sort(function(a, b) { return a.ev.daysLeft - b.ev.daysLeft; });
+      upcoming7.sort(function(a, b) { return a.ev.daysLeft - b.ev.daysLeft; });
+      return { overdue: overdue, upcoming7: upcoming7, totalCount: overdue.length + upcoming7.length };
+    }
+
+    function computeDashboard() {
+      var nowP = getIstanbulParts();
+      var curYm = nowP.ym;
+      var totalInc = 0, recInc = 0, incBefore21 = 0;
+      for (var i = 0; i < app.data.incomes.length; i++) {
+        var inc = app.data.incomes[i];
+        var a = pos(inc.amount);
+        totalInc = r2(totalInc + a);
+        if (inc.receivedYm === curYm) recInc = r2(recInc + a);
+        if ((parseInt(inc.day, 10) || 15) <= 20) incBefore21 = r2(incBefore21 + a);
+      }
+
+      var mandatoryCycle = pos(app.data.market.balance);
+      var totalLateFees = 0;
+      var overallDebt = pos(app.data.market.balance);
+      var earlyPayoffDebt = pos(app.data.market.balance);
+      var dueBefore21 = 0;
+      var loansSorted = [];
+
+      for (var j = 0; j < app.data.obligations.length; j++) {
+        var ob = app.data.obligations[j];
+        var ev = evalObligation(ob);
+        mandatoryCycle = r2(mandatoryCycle + ev.due);
+        totalLateFees = r2(totalLateFees + ev.lateFee);
+        overallDebt = r2(overallDebt + ev.overallDebt);
+        earlyPayoffDebt = r2(earlyPayoffDebt + ev.earlyDebt);
+        if ((parseInt(ob.day, 10) || 15) <= 20) dueBefore21 = r2(dueBefore21 + ev.due);
+        if (ob.type === 'loan' && !ev.isDone) loansSorted.push({ ob: ob, ev: ev });
+      }
+
+      loansSorted.sort(function(a, b) {
+        var diffR = (Number(b.ob.interestRate) || 0) - (Number(a.ob.interestRate) || 0);
+        if (Math.abs(diffR) > 0.02) return diffR;
+        return a.ev.loan.earlyPayoff - b.ev.loan.earlyPayoff;
+      });
+
+      var monthExpenses = 0;
+      for (var e = 0; e < app.data.expenses.length; e++) {
+        var ex = app.data.expenses[e];
+        if ((ex.date || '').slice(0, 7) === curYm) monthExpenses = r2(monthExpenses + pos(ex.amount));
+      }
+
+      var plannedActCost = 0, plannedActCount = 0;
+      for (var ac = 0; ac < app.data.activities.length; ac++) {
+        var act = app.data.activities[ac];
+        if (act.status !== 'done') {
+          plannedActCount++;
+          plannedActCost = r2(plannedActCost + pos(act.estCost));
+        }
+      }
+
+      var netAfterAll = r2(totalInc - mandatoryCycle - monthExpenses);
+      return {
+        curYm: curYm,
+        kasa: r2(app.data.kasaBalance),
+        totalInc: totalInc,
+        recInc: recInc,
+        incBefore21: incBefore21,
+        dueBefore21: dueBefore21,
+        mandatoryCycle: mandatoryCycle,
+        totalLateFees: totalLateFees,
+        monthExpenses: monthExpenses,
+        plannedActCost: plannedActCost,
+        plannedActCount: plannedActCount,
+        overallDebt: overallDebt,
+        earlyPayoffDebt: earlyPayoffDebt,
+        netAfterAll: netAfterAll,
+        loansSorted: loansSorted,
+        alerts: getAlerts()
+      };
+    }
+
+    /* =====================================================================
+       7. AÇILIŞ HATIRLATMA / ÖDEME UYARILARI PENCERESİ (HER GİRİŞTE)
+       ===================================================================== */
+    function openRemindersModal() {
+      var al = getAlerts();
+      var html = '';
+      if (al.totalCount === 0) {
+        html = '<div class="card" style="text-align:center;padding:22px 14px;">' +
+          '<div style="font-size:28px;">🎉</div>' +
+          '<strong style="font-size:15px;display:block;margin-top:6px;">Harika! Yaklaşan veya Geciken Ödeme Yok</strong>' +
+          '<p class="item-sub">Önümüzdeki 7 gün içinde vadesi gelen veya gecikmiş herhangi bir kredi/fatura kaydınız bulunmuyor.</p>' +
+        '</div>';
+      } else {
+        if (al.overdue.length > 0) {
+          html += '<div class="section-head" style="color:var(--red);">🚨 Günü Geçmiş Krediler & Borçlar (' + al.overdue.length + ')</div>';
+          for (var i = 0; i < al.overdue.length; i++) {
+            var it = al.overdue[i];
+            html += '<div class="card overdue-card" style="padding:11px 12px;">' +
+              '<div class="row-between">' +
+                '<span class="badge b-red">' + it.ev.overdueDays + ' Gün Gecikti</span>' +
+                '<span class="item-sub">Vade: ' + formatIsoTR(it.ob.nextDueDate) + '</span>' +
+              '</div>' +
+              '<div style="font-weight:800;font-size:13.5px;margin-top:4px;">' + esc(it.ob.title) + '</div>' +
+              (it.ev.lateFee > 0
+                ? '<div style="font-size:11.5px;color:var(--red);margin-top:3px;">İşleyen ' + it.ev.overdueDays + ' Günlük Gecikme Faizi: <strong>+' + fmt(it.ev.lateFee) + '</strong> (' + fmt(it.ev.dailyLate) + '/gün)</div>'
+                : '') +
+              '<div class="row-between" style="margin-top:8px;padding-top:7px;border-top:1px solid var(--line);">' +
+                '<div><span class="item-sub">Gecikmeli Ödenecek:</span> <strong style="color:var(--red);font-size:14px;">' + fmt(it.ev.due) + '</strong></div>' +
+                '<button class="btn btn-red" data-action="jump-pay" data-id="' + it.ob.id + '">Öde / Git ›</button>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+        if (al.upcoming7.length > 0) {
+          html += '<div class="section-head" style="color:var(--orange);margin-top:4px;">⏰ Ödeme Gününe 1 Haftadan Az Kalanlar (' + al.upcoming7.length + ')</div>';
+          for (var j = 0; j < al.upcoming7.length; j++) {
+            var u = al.upcoming7[j];
+            var dTxt = u.ev.daysLeft === 0 ? 'Bugün Son Gün!' : (u.ev.daysLeft === 1 ? 'Yarın (1 gün kaldı)' : (u.ev.daysLeft + ' gün kaldı'));
+            html += '<div class="card" style="padding:11px 12px;border-left:4px solid var(--orange);">' +
+              '<div class="row-between">' +
+                '<span class="badge b-orange">' + dTxt + '</span>' +
+                '<span class="item-sub">' + formatIsoTR(u.ob.nextDueDate) + '</span>' +
+              '</div>' +
+              '<div style="font-weight:800;font-size:13.5px;margin-top:4px;">' + esc(u.ob.title) + '</div>' +
+              '<div class="row-between" style="margin-top:8px;padding-top:7px;border-top:1px solid var(--line);">' +
+                '<div><span class="item-sub">Ödenecek Tutar:</span> <strong style="font-size:14px;">' + fmt(u.ev.due) + '</strong></div>' +
+                '<button class="btn btn-orange" data-action="jump-pay" data-id="' + u.ob.id + '">Öde / Git ›</button>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+      }
+      html += '<button class="btn btn-primary btn-block" data-action="close-sheet">Tamam, Anlaşıldı</button>';
+      openSheet('🔔 Hatırlatma & Ödeme Uyarıları', html);
+    }
+
+    /* =====================================================================
+       8. ANA RENDER VE 5 SEKME GÖRÜNÜMLERİ
+       ===================================================================== */
+    function render() {
+      var m = computeDashboard();
+
+      // Üst bar ikonları
+      var isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('themeBtn').innerHTML = icon(isDark ? 'sun' : 'moon');
+      document.getElementById('settingsBtn').innerHTML = icon('gear');
+      document.getElementById('bellBtn').innerHTML = icon('bell') +
+        (m.alerts.totalCount > 0 ? '<span class="notif-dot">' + m.alerts.totalCount + '</span>' : '');
+
+      // 5 Sekmeli iOS Alt Tab Bar
+      var tabs = [
+        { id: 'summary', label: 'Özet & Kasa', ic: 'kasa', badge: 0 },
+        { id: 'obligations', label: 'Ödemeler', ic: 'layers', badge: m.alerts.totalCount },
+        { id: 'daily', label: 'Harcama', ic: 'bag', badge: 0 },
+        { id: 'incomes', label: 'Gelirler', ic: 'income', badge: 0 },
+        { id: 'statement', label: 'Ekstre', ic: 'report', badge: 0 }
+      ];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var tb = document.getElementById('tab-' + t.id);
+        tb.className = 'tab-item' + (app.tab === t.id ? ' active' : '');
+        tb.innerHTML = icon(t.ic) + '<span>' + t.label + '</span>' +
+          (t.badge > 0 ? '<span class="tab-badge">' + t.badge + '</span>' : '');
+      }
+
+      var view = document.getElementById('mainView');
+      if (app.tab === 'summary') view.innerHTML = renderSummaryTab(m);
+      else if (app.tab === 'obligations') view.innerHTML = renderObligationsTab(m);
+      else if (app.tab === 'daily') view.innerHTML = renderDailyTab(m);
+      else if (app.tab === 'incomes') view.innerHTML = renderIncomesTab(m);
+      else view.innerHTML = renderStatementTab(m);
+    }
+
+    /* --------------------- SEKME 1: ÖZET & KASA --------------------- */
+    function renderSummaryTab(m) {
+      var html = '';
+
+      // KASA (Elimdeki Para) Apple Wallet Kartı
+      html += '<section class="kasa-card">' +
+        '<div class="row-between">' +
+          '<span style="font-size:12px;font-weight:700;opacity:0.88;">💼 KASA — Elimdeki Mevcut Para</span>' +
+          '<span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">' + formatYmTR(m.curYm) + '</span>' +
+        '</div>' +
+        '<div class="kasa-amount">' + fmt(m.kasa) + '</div>' +
+        '<div class="kasa-actions">' +
+          '<button class="kasa-btn" data-action="kasa-modal" data-mode="set">⚖️ Kasayı Eşitle</button>' +
+          '<button class="kasa-btn" data-action="kasa-modal" data-mode="in">＋ Para Girişi</button>' +
+          '<button class="kasa-btn" data-action="open-expense-modal">－ Hızlı Harcama</button>' +
+        '</div>' +
+        '<div class="hero-grid">' +
+          '<button class="hero-box" data-action="switch-tab" data-tab="incomes"><span>Aylık Toplam Gelir</span><strong>+' + fmt(m.totalInc) + '</strong></button>' +
+          '<button class="hero-box" data-action="switch-tab" data-tab="obligations"><span>Zorunlu Borç & Fatura</span><strong>-' + fmt(m.mandatoryCycle) + '</strong></button>' +
+          '<button class="hero-box" data-action="switch-tab" data-tab="daily"><span>Bu Ay Harcamalarım</span><strong>-' + fmt(m.monthExpenses) + '</strong></button>' +
+          '<button class="hero-box" data-action="switch-tab" data-tab="statement"><span>Ay Sonu Tahmini Net</span><strong style="color:' + (m.netAfterAll >= 0 ? '#7BED9F' : '#FF8A80') + ';">' + fmt(m.netAfterAll) + '</strong></button>' +
+        '</div>' +
+      '</section>';
+
+      // Hızlı Kısayollar
+      html += '<div class="scroll-pills">' +
+        '<button class="chip-btn" data-action="quick-exp" data-cat="akaryakit" data-amt="3000" data-title="Akaryakıt">⛽ Akaryakıt 3.000₺</button>' +
+        '<button class="chip-btn" data-action="quick-exp" data-cat="sigara" data-amt="130" data-title="Sigara">🚬 Sigara 130₺</button>' +
+        '<button class="chip-btn" data-action="quick-exp" data-cat="yemek" data-amt="400" data-title="Yemek">🍽️ Yemek 400₺</button>' +
+        '<button class="chip-btn" data-action="quick-exp" data-cat="aburcubur" data-amt="50" data-title="Abur Cubur">🍫 Abur Cubur 50₺</button>' +
+        '<button class="chip-btn" data-action="open-overtime">⏱ Mesai Güncelle</button>' +
+        '<button class="chip-btn" data-action="open-activity-modal">🎯 + Aktivite</button>' +
+      '</div>';
+
+      // Gecikme veya Yaklaşan Ödeme Uyarı Özeti
+      if (m.alerts.totalCount > 0) {
+        html += '<section class="card" style="border-left:4px solid ' + (m.alerts.overdue.length > 0 ? 'var(--red)' : 'var(--orange)') + ';cursor:pointer;" data-action="open-reminders">' +
+          '<div class="row-between">' +
+            '<span class="badge ' + (m.alerts.overdue.length > 0 ? 'b-red' : 'b-orange') + '">' +
+              (m.alerts.overdue.length > 0 ? '🚨 ' + m.alerts.overdue.length + ' Gecikmiş Ödeme' : '⏰ ' + m.alerts.upcoming7.length + ' Yaklaşan Ödeme') +
+            '</span>' +
+            '<span style="font-size:11.5px;font-weight:700;color:var(--blue);">Detayları Gör ›</span>' +
+          '</div>' +
+          '<div style="font-size:12.5px;margin-top:6px;">' +
+            (m.totalLateFees > 0
+              ? 'Günü geçen kredilerde şu ana kadar <strong style="color:var(--red);">+' + fmt(m.totalLateFees) + '</strong> günlük gecikme faizi işledi.'
+              : '7 gün içinde son ödeme tarihi gelen <strong>' + m.alerts.upcoming7.length + '</strong> kaydınız bulunuyor.') +
+          '</div>' +
+        '</section>';
+      }
+
+      // Borç Yükü & Aktivite Özeti
+      html += '<div class="grid-2">' +
+        '<div class="card" data-action="switch-tab" data-tab="obligations" style="cursor:pointer;">' +
+          '<span class="badge b-indigo">Toplam Borç Yükü</span>' +
+          '<div style="font-size:16.5px;font-weight:800;margin-top:6px;">' + fmt(m.overallDebt, true) + '</div>' +
+          '<div class="item-sub">Erken Kapama ile: <strong style="color:var(--indigo);">' + fmt(m.earlyPayoffDebt, true) + '</strong></div>' +
+        '</div>' +
+        '<div class="card" data-action="go-activities" style="cursor:pointer;">' +
+          '<span class="badge b-teal">Planlanan Aktivite</span>' +
+          '<div style="font-size:16.5px;font-weight:800;margin-top:6px;">' + m.plannedActCount + ' Plan</div>' +
+          '<div class="item-sub">Tahmini Bütçe: <strong>' + fmt(m.plannedActCost, true) + '</strong></div>' +
+        '</div>' +
+      '</div>';
+
+      // Acil & Yaklaşan İlk 5 Ödeme
+      var sortedObs = [];
+      for (var i = 0; i < app.data.obligations.length; i++) {
+        var o = app.data.obligations[i];
+        var ev = evalObligation(o);
+        if (!ev.isDone && ev.due > 0.01) sortedObs.push({ ob: o, ev: ev });
+      }
+      sortedObs.sort(function(a, b) { return a.ev.daysLeft - b.ev.daysLeft; });
+
+      html += '<div class="row-between"><span class="section-head">Öncelikli Ödemeler & Krediler</span><button class="badge b-blue" data-action="switch-tab" data-tab="obligations">Tümünü Gör (' + sortedObs.length + ')</button></div>';
+      html += '<section class="card list-divide" style="padding:4px 12px;">';
+      var lim = Math.min(5, sortedObs.length);
+      for (var k = 0; k < lim; k++) {
+        var item = sortedObs[k];
+        var dBadge = dueBadge(item.ev.daysLeft);
+        html += '<div class="compact-row">' +
+          '<div class="item-left">' +
+            '<div class="cat-avatar" style="background:' + colorForType(item.ob.type) + ';"><small>VADE</small><span>' + (parseIsoLocal(item.ob.nextDueDate) ? parseIsoLocal(item.ob.nextDueDate).d : item.ob.day) + '</span></div>' +
+            '<div style="min-width:0;">' +
+              '<div class="item-title">' + esc(item.ob.title) + '</div>' +
+              '<div class="item-sub"><span class="badge ' + dBadge.cls + '" style="padding:1px 6px;font-size:10px;">' + dBadge.text + '</span>' +
+                (item.ev.lateFee > 0 ? ' <span style="color:var(--red);font-weight:700;">(+' + fmt(item.ev.lateFee) + ' faiz)</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">' +
+            '<strong style="font-size:13px;color:' + (item.ev.daysLeft < 0 ? 'var(--red)' : 'var(--text)') + ';">' + fmt(item.ev.due) + '</strong>' +
+            '<button class="btn ' + (item.ev.daysLeft < 0 ? 'btn-red' : 'btn-primary') + '" style="padding:5px 10px;" data-action="pay-modal" data-id="' + item.ob.id + '">Öde</button>' +
+          '</div>' +
+        '</div>';
+      }
+      html += '</section>';
+      return html;
+    }
+
+    function dueBadge(daysLeft) {
+      if (daysLeft < 0) return { text: '🚨 ' + Math.abs(daysLeft) + ' gün gecikti', cls: 'b-red' };
+      if (daysLeft === 0) return { text: 'Bugün son gün!', cls: 'b-orange' };
+      if (daysLeft === 1) return { text: 'Yarın (1g kaldı)', cls: 'b-orange' };
+      if (daysLeft <= 7) return { text: daysLeft + ' gün kaldı', cls: 'b-orange' };
+      return { text: daysLeft + ' gün var', cls: 'b-gray' };
+    }
+    function colorForType(t) {
+      if (t === 'loan') return 'var(--indigo)';
+      if (t === 'card') return 'var(--orange)';
+      if (t === 'kmh') return '#D97706';
+      if (t === 'personal') return 'var(--purple)';
+      return 'var(--blue)';
+    }
+
+    /* --------------------- SEKME 2: ÖDEMELER & BORÇ (GÜNLÜK GECİKME FAİZLİ) --------------------- */
+    function renderObligationsTab(m) {
+      var counts = { loan: 0, card_kmh: 0, bill: 0, manual: 1 };
+      for (var c = 0; c < app.data.obligations.length; c++) {
+        var tp = app.data.obligations[c].type;
+        if (tp === 'loan') counts.loan++;
+        else if (tp === 'card' || tp === 'kmh') counts.card_kmh++;
+        else if (tp === 'bill') counts.bill++;
+        else counts.manual++;
+      }
+
+      var html = '<section class="card">' +
+        '<div class="row-between">' +
+          '<div><span class="item-sub">Dönem Zorunlu Ödeme (Faiz Dahil)</span><div style="font-size:21px;font-weight:800;color:var(--red);">' + fmt(m.mandatoryCycle) + '</div>' +
+          (m.totalLateFees > 0 ? '<div style="font-size:11px;color:var(--red);font-weight:700;">İşleyen Gecikme Faizi: +' + fmt(m.totalLateFees) + '</div>' : '') +
+          '</div>' +
+          '<button class="btn btn-primary" data-action="add-obligation">+ Yeni Ekle</button>' +
+        '</div>' +
+        '<div class="grid-2" style="margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;">' +
+          '<div><span class="item-sub">Vadeli Toplam Borç:</span> <strong>' + fmt(m.overallDebt, true) + '</strong></div>' +
+          '<div><span class="item-sub">Erken Kapama:</span> <strong style="color:var(--indigo);">' + fmt(m.earlyPayoffDebt, true) + '</strong></div>' +
+        '</div>' +
+      '</section>';
+
+      var filters = [
+        { k: 'all', l: 'Tümü' },
+        { k: 'loan', l: 'Krediler (' + counts.loan + ')' },
+        { k: 'card_kmh', l: 'Kart & Avans (' + counts.card_kmh + ')' },
+        { k: 'bill', l: 'Faturalar & Kira (' + counts.bill + ')' },
+        { k: 'manual', l: 'Market & Elden' }
+      ];
+      html += '<div class="scroll-pills">';
+      for (var f = 0; f < filters.length; f++) {
+        html += '<button class="pill-btn' + (app.obFilter === filters[f].k ? ' active' : '') + '" data-action="filter-ob" data-filter="' + filters[f].k + '">' + filters[f].l + '</button>';
+      }
+      html += '</div>';
+
+      // Market Veresiye Defteri Kartı
+      if (app.obFilter === 'all' || app.obFilter === 'manual') {
+        var mk = app.data.market;
+        html += '<section class="card">' +
+          '<div class="row-between">' +
+            '<div><span class="badge b-green">🛒 Veresiye Defteri</span><div class="item-title" style="margin-top:3px;">Market Borç Hesabı</div></div>' +
+            '<div style="text-align:right;"><span class="item-sub">Güncel Borç</span><div style="font-size:17px;font-weight:800;color:' + (mk.balance > 0 ? 'var(--red)' : 'var(--green)') + ';">' + fmt(mk.balance) + '</div></div>' +
+          '</div>' +
+          '<div class="card-footer">' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="btn btn-soft-red" data-action="open-market" data-mode="add">+ Borç Yaz</button>' +
+              '<button class="btn btn-green" data-action="open-market" data-mode="pay">Ödeme Düş</button>' +
+            '</div>' +
+            '<button class="btn btn-soft" data-action="add-personal">🤝 + Elden Borç Ekle</button>' +
+          '</div>' +
+        '</section>';
+      }
+
+      var list = app.data.obligations.filter(function(o) {
+        if (app.obFilter === 'loan') return o.type === 'loan';
+        if (app.obFilter === 'card_kmh') return o.type === 'card' || o.type === 'kmh';
+        if (app.obFilter === 'bill') return o.type === 'bill';
+        if (app.obFilter === 'manual') return o.type === 'personal';
+        return true;
+      }).sort(function(a, b) {
+        var ea = evalObligation(a), eb = evalObligation(b);
+        if (ea.isDone !== eb.isDone) return ea.isDone ? 1 : -1;
+        return ea.daysLeft - eb.daysLeft;
+      });
+
+      for (var i = 0; i < list.length; i++) {
+        html += renderObligationCard(list[i]);
+      }
+      return html;
+    }
+
+    function renderObligationCard(ob) {
+      var ev = evalObligation(ob);
+      var db = ev.isDone ? { text: 'Tamamlandı ✓', cls: 'b-green' } : dueBadge(ev.daysLeft);
+
+      if (ob.type === 'loan') {
+        var l = ev.loan;
+        var pct = Math.min(100, Math.round((l.paidM / l.totalM) * 100));
+        return '<section class="card' + (l.overdueDays > 0 ? ' overdue-card' : '') + '">' +
+          '<div class="row-start">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<span class="badge ' + db.cls + '">' + db.text + '</span>' +
+                '<span class="badge b-indigo">%' + r2(ob.interestRate) + ' Faiz</span>' +
+                '<span class="badge b-gray">Taksit ' + l.nextNo + '/' + l.totalM + '</span>' +
+              '</div>' +
+              '<div class="item-title" style="margin-top:5px;">' + esc(ob.title) + '</div>' +
+              '<div class="item-sub">Son Ödeme: <strong>' + formatIsoTR(ob.nextDueDate) + '</strong> • Anapara: ' + fmt(ob.principal, true) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<span class="item-sub">' + (l.overdueDays > 0 ? 'Gecikmeli Taksit' : 'Aylık Taksit') + '</span>' +
+              '<div style="font-size:16px;font-weight:800;color:' + (l.overdueDays > 0 ? 'var(--red)' : 'var(--text)') + ';">' + fmt(l.dueNow) + '</div>' +
+            '</div>' +
+          '</div>' +
+
+          // GÜNLÜK GECİKME FAİZİ BİLGİ KUTUSU
+          (l.overdueDays > 0
+            ? '<div class="late-box">' +
+                '<div class="row-between"><strong style="color:var(--red);">🚨 ' + l.overdueDays + ' Gün Gecikti!</strong><span>Günlük Faiz: <strong>+' + fmt(l.dailyLate) + '/gün</strong></span></div>' +
+                '<div class="row-between" style="margin-top:3px;"><span>Normal Taksit: ' + fmt(ob.monthlyInstallment) + '</span><strong style="color:var(--red);">İşleyen ' + l.overdueDays + ' Günlük Faiz: +' + fmt(l.accruedLateFee) + '</strong></div>' +
+              '</div>'
+            : (!l.isDone
+                ? '<div class="item-sub" style="margin-top:7px;">💡 Gecikme simülasyonu: Günlük <strong>+' + fmt(l.dailyLate) + '</strong> • <em>5 gün gecikirse +' + fmt(l.fiveDaySample) + '</em> faiz işler.</div>'
+                : '')) +
+
+          '<div class="sub-box grid-3" style="font-size:11px;">' +
+            '<div><span class="item-sub" style="display:block;">Kalan (' + l.remM + ' Ay)</span><strong>' + fmt(l.remTotal) + '</strong></div>' +
+            '<div><span class="item-sub" style="display:block;color:var(--indigo);font-weight:700;">Erken Kapama</span><strong style="color:var(--indigo);">' + fmt(l.earlyPayoff) + '</strong></div>' +
+            '<div><span class="item-sub" style="display:block;color:var(--green);font-weight:700;">Silinecek Faiz</span><strong style="color:var(--green);">+' + fmt(l.interestSaved) + '</strong></div>' +
+          '</div>' +
+
+          '<div style="margin-top:9px;">' +
+            '<div class="row-between" style="font-size:11px;margin-bottom:4px;">' +
+              '<span class="item-sub">' + esc(ob.note || '') + '</span>' +
+              '<div class="stepper">' +
+                '<span class="item-sub">Ödenen:</span>' +
+                '<button class="step-btn" data-action="step-loan" data-id="' + ob.id + '" data-dir="-1">−</button>' +
+                '<strong>' + l.paidM + '/' + l.totalM + '</strong>' +
+                '<button class="step-btn" data-action="step-loan" data-id="' + ob.id + '" data-dir="1">+</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+          '</div>' +
+
+          '<div class="card-footer">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              (!l.isDone
+                ? '<button class="btn ' + (l.overdueDays > 0 ? 'btn-red' : 'btn-indigo') + '" data-action="pay-modal" data-id="' + ob.id + '">' + l.nextNo + '. Taksiti Öde</button>' +
+                  '<button class="btn btn-soft-green" data-action="early-close-loan" data-id="' + ob.id + '">Erken Kapat</button>'
+                : '<span class="badge b-green">Kredi Bitti 🎉</span>') +
+            '</div>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button class="icon-btn" style="width:31px;height:31px;" data-action="edit-ob" data-id="' + ob.id + '">' + icon('edit', true) + '</button>' +
+              '<button class="icon-btn" style="width:31px;height:31px;color:var(--red);" data-action="del-ob" data-id="' + ob.id + '">' + icon('trash', true) + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
+      if (ob.type === 'card' || ob.type === 'kmh') {
+        var isCard = ob.type === 'card';
+        var r20 = isCard && Math.abs((Number(ob.minRate) || 0.2) - 0.2) < 0.01 && !(ob.customMin > 0);
+        var r40 = isCard && Math.abs((Number(ob.minRate) || 0.2) - 0.4) < 0.01 && !(ob.customMin > 0);
+        return '<section class="card' + (ev.overdueDays > 0 ? ' overdue-card' : '') + '">' +
+          '<div class="row-start">' +
+            '<div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<span class="badge b-orange">' + (isCard ? 'Kesim: Ayın ' + (ob.statementDay || 19) + '\'u' : 'KMH %' + ob.interestRate + ' Faiz') + '</span>' +
+                '<span class="badge ' + db.cls + '">Vade: ' + formatIsoTR(ob.nextDueDate) + ' • ' + db.text + '</span>' +
+              '</div>' +
+              '<div class="item-title" style="margin-top:4px;">' + esc(ob.title) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;"><span class="item-sub">Minimum Ödenecek</span><div style="font-size:16px;font-weight:800;color:' + (ev.isDone ? 'var(--green)' : 'var(--red)') + ';">' + (ev.isDone ? 'Ödendi ✓' : fmt(ev.due)) + '</div></div>' +
+          '</div>' +
+          (ev.lateFee > 0 ? '<div class="late-box">🚨 ' + ev.overdueDays + ' gün gecikme faizi işledi: <strong>+' + fmt(ev.lateFee) + '</strong> (' + fmt(ev.dailyLate) + '/gün)</div>' : '') +
+          '<div class="sub-box grid-3" style="font-size:11px;">' +
+            '<div><span class="item-sub" style="display:block;">Dönem Asgari</span><strong>' + fmt(ev.minTarget) + '</strong></div>' +
+            '<div><span class="item-sub" style="display:block;">Bu Ay Ödenen</span><strong style="color:var(--green);">' + fmt(ob.paidThisCycle || 0) + '</strong></div>' +
+            '<div><span class="item-sub" style="display:block;">Toplam Borç</span><strong style="color:var(--orange);">' + fmt(ev.overallDebt) + '</strong></div>' +
+          '</div>' +
+          (isCard
+            ? '<div class="row-between" style="margin-top:8px;font-size:11px;"><span class="item-sub">Asgari Oran:</span><div style="display:flex;gap:5px;">' +
+                '<button class="badge ' + (r20 ? 'btn-orange' : 'b-gray') + '" data-action="card-rate" data-id="' + ob.id + '" data-rate="0.2">%20 (' + fmt(ob.totalDebt * 0.2, true) + ')</button>' +
+                '<button class="badge ' + (r40 ? 'btn-orange' : 'b-gray') + '" data-action="card-rate" data-id="' + ob.id + '" data-rate="0.4">%40 (' + fmt(ob.totalDebt * 0.4, true) + ')</button>' +
+              '</div></div>'
+            : '') +
+          '<div class="card-footer">' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              (!ev.isDone ? '<button class="btn btn-orange" data-action="pay-modal" data-id="' + ob.id + '">Minimum Öde</button>' : '') +
+              '<button class="btn btn-soft-blue" data-action="pay-modal" data-id="' + ob.id + '" data-custom="1">Özel Tutar / Kapat</button>' +
+            '</div>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button class="icon-btn" style="width:31px;height:31px;" data-action="edit-ob" data-id="' + ob.id + '">' + icon('edit', true) + '</button>' +
+              '<button class="icon-btn" style="width:31px;height:31px;color:var(--red);" data-action="del-ob" data-id="' + ob.id + '">' + icon('trash', true) + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
+      // Fatura / Kira / Elden Borç
+      var isPers = ob.type === 'personal';
+      return '<section class="card' + (ev.overdueDays > 0 ? ' overdue-card' : '') + '">' +
+        '<div class="row-start">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<span class="badge ' + (isPers ? 'b-purple' : 'b-blue') + '">' + (isPers ? 'Elden Borç' : 'Fatura / Kira') + '</span>' +
+              '<span class="badge ' + db.cls + '">' + formatIsoTR(ob.nextDueDate) + ' • ' + db.text + '</span>' +
+            '</div>' +
+            '<div class="item-title" style="margin-top:4px;">' + esc(ob.title) + '</div>' +
+            (ob.note ? '<div class="item-sub">' + esc(ob.note) + '</div>' : '') +
+          '</div>' +
+          '<strong style="font-size:16px;font-weight:800;">' + fmt(ob.amount) + '</strong>' +
+        '</div>' +
+        '<div class="card-footer">' +
+          '<button class="btn ' + (ev.overdueDays > 0 ? 'btn-red' : (isPers ? 'btn-purple' : 'btn-primary')) + '" data-action="pay-modal" data-id="' + ob.id + '">' + (isPers ? 'Ödeme Düş / Kapat' : 'Faturayı Öde (Sonraki Aya İlerlet)') + '</button>' +
+          '<div style="display:flex;gap:5px;">' +
+            '<button class="icon-btn" style="width:31px;height:31px;" data-action="edit-ob" data-id="' + ob.id + '">' + icon('edit', true) + '</button>' +
+            '<button class="icon-btn" style="width:31px;height:31px;color:var(--red);" data-action="del-ob" data-id="' + ob.id + '">' + icon('trash', true) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+    }
+
+    /* --------------------- SEKME 3: HARCAMA & AKTİVİTE --------------------- */
+    function renderDailyTab(m) {
+      var html = '<div class="segmented seg-2">' +
+        '<button class="seg-btn' + (app.dailySub === 'expenses' ? ' active' : '') + '" data-action="daily-sub" data-sub="expenses">💸 Harcamalarım</button>' +
+        '<button class="seg-btn' + (app.dailySub === 'activities' ? ' active' : '') + '" data-action="daily-sub" data-sub="activities">🎯 Aktivitelerim</button>' +
+      '</div>';
+
+      if (app.dailySub === 'expenses') {
+        html += '<section class="card">' +
+          '<div class="row-between">' +
+            '<div><span class="item-sub">Bu Ayki Günlük Harcama (' + formatYmTR(m.curYm) + ')</span><div style="font-size:22px;font-weight:800;color:var(--red);">-' + fmt(m.monthExpenses) + '</div></div>' +
+            '<button class="btn btn-primary" data-action="open-expense-modal">+ Harcama Yaz</button>' +
+          '</div>' +
+          '<div class="item-sub" style="margin-top:6px;">Hızlı eklemek için aşağıdaki hazır etiketlere dokunun:</div>' +
+          '<div class="scroll-pills" style="margin-top:8px;">' +
+            '<button class="chip-btn" data-action="quick-exp" data-cat="akaryakit" data-amt="3000" data-title="Akaryakıt">⛽ Akaryakıt (3.000 ₺)</button>' +
+            '<button class="chip-btn" data-action="quick-exp" data-cat="sigara" data-amt="130" data-title="Sigara">🚬 Sigara (130 ₺)</button>' +
+            '<button class="chip-btn" data-action="quick-exp" data-cat="aburcubur" data-amt="50" data-title="Abur Cubur">🍫 Abur Cubur (50 ₺)</button>' +
+            '<button class="chip-btn" data-action="quick-exp" data-cat="yemek" data-amt="400" data-title="Yemek">🍽️ Yemek (400 ₺)</button>' +
+            '<button class="chip-btn" data-action="quick-exp" data-cat="market" data-amt="650" data-title="Market Alışverişi">🛒 Market</button>' +
+            '<button class="chip-btn" data-action="quick-exp" data-cat="kahve" data-amt="120" data-title="Kahve">☕ Kahve</button>' +
+          '</div>' +
+        '</section>';
+
+        // Kategori Filtreleri
+        html += '<div class="scroll-pills">' +
+          '<button class="pill-btn' + (app.expCatFilter === 'all' ? ' active' : '') + '" data-action="filter-exp-cat" data-cat="all">Tümü</button>';
+        for (var c = 0; c < EXPENSE_CATS.length; c++) {
+          var ct = EXPENSE_CATS[c];
+          html += '<button class="pill-btn' + (app.expCatFilter === ct.id ? ' active' : '') + '" data-action="filter-exp-cat" data-cat="' + ct.id + '">' + ct.emoji + ' ' + ct.label + '</button>';
+        }
+        html += '</div>';
+
+        var exList = app.data.expenses.filter(function(x) {
+          return app.expCatFilter === 'all' || x.category === app.expCatFilter;
+        }).slice().sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
+
+        if (exList.length === 0) {
+          html += '<div class="card" style="text-align:center;padding:24px 14px;color:var(--muted);">Henüz harcama kaydı yok. Üstteki hızlı butonlardan (Akaryakıt, Sigara, Yemek vb.) saniyeler içinde ekleyebilirsiniz.</div>';
+        } else {
+          html += '<section class="card list-divide" style="padding:4px 12px;">';
+          for (var i = 0; i < exList.length; i++) {
+            var ex = exList[i];
+            var ci = getCatInfo(ex.category);
+            html += '<div class="compact-row">' +
+              '<div class="item-left">' +
+                '<div class="cat-avatar" style="background:' + ci.color + ';font-size:18px;">' + ci.emoji + '</div>' +
+                '<div style="min-width:0;">' +
+                  '<div class="item-title">' + esc(ex.title) + '</div>' +
+                  '<div class="item-sub">' + formatIsoTR(ex.date) + ' • ' + (ex.source === 'card' ? '💳 Kredi Kartı' : '💼 Kasa/Nakit') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<strong style="color:var(--red);">-' + fmt(ex.amount) + '</strong>' +
+                '<button class="icon-btn" style="width:28px;height:28px;" data-action="edit-exp" data-id="' + ex.id + '">' + icon('edit', true) + '</button>' +
+                '<button class="icon-btn" style="width:28px;height:28px;color:var(--red);" data-action="del-exp" data-id="' + ex.id + '">' + icon('trash', true) + '</button>' +
+              '</div>' +
+            '</div>';
+          }
+          html += '</section>';
+        }
+      } else {
+        // AKTİVİTELERİM BÖLÜMÜ
+        var planned = app.data.activities.filter(function(a) { return a.status !== 'done'; });
+        var done = app.data.activities.filter(function(a) { return a.status === 'done'; });
+
+        html += '<section class="card">' +
+          '<div class="row-between">' +
+            '<div><span class="item-sub">Yapılacak Plan & Aktiviteler</span><div style="font-size:20px;font-weight:800;">' + planned.length + ' Plan • ' + fmt(m.plannedActCost) + '</div></div>' +
+            '<button class="btn btn-primary" data-action="open-activity-modal">+ Aktivite Planla</button>' +
+          '</div>' +
+        '</section>';
+
+        html += '<div class="section-head">📅 Planlanan Aktiviteler (' + planned.length + ')</div>';
+        if (planned.length === 0) {
+          html += '<div class="card" style="text-align:center;color:var(--muted);">Planlanmış aktivite bulunmuyor. Yapacağınız aktiviteleri bütçesiyle buraya yazabilirsiniz.</div>';
+        } else {
+          for (var p = 0; p < planned.length; p++) {
+            var pa = planned[p];
+            html += '<div class="card">' +
+              '<div class="row-start">' +
+                '<div><span class="badge b-blue">Tarih: ' + formatIsoTR(pa.date) + '</span><div class="item-title" style="margin-top:4px;">🎯 ' + esc(pa.title) + '</div>' +
+                (pa.note ? '<div class="item-sub">' + esc(pa.note) + '</div>' : '') + '</div>' +
+                '<div style="text-align:right;"><span class="item-sub">Tahmini Bütçe</span><div style="font-weight:800;font-size:15px;">' + fmt(pa.estCost) + '</div></div>' +
+              '</div>' +
+              '<div class="card-footer">' +
+                '<button class="btn btn-green" data-action="complete-activity" data-id="' + pa.id + '">✓ Tamamlandı & Harcamaya İşle</button>' +
+                '<div style="display:flex;gap:5px;">' +
+                  '<button class="icon-btn" style="width:30px;height:30px;" data-action="edit-activity" data-id="' + pa.id + '">' + icon('edit', true) + '</button>' +
+                  '<button class="icon-btn" style="width:30px;height:30px;color:var(--red);" data-action="del-activity" data-id="' + pa.id + '">' + icon('trash', true) + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+
+        if (done.length > 0) {
+          html += '<div class="section-head">✓ Tamamlanan Aktiviteler (' + done.length + ')</div>';
+          for (var dn = 0; dn < done.length; dn++) {
+            var da = done[dn];
+            html += '<div class="card" style="opacity:0.88;">' +
+              '<div class="row-between">' +
+                '<div><span class="badge b-green">Tamamlandı • ' + formatIsoTR(da.completedDate || da.date) + '</span><div class="item-title" style="margin-top:3px;">' + esc(da.title) + '</div></div>' +
+                '<div style="display:flex;align-items:center;gap:6px;"><strong>' + fmt(da.actualCost || da.estCost) + '</strong>' +
+                '<button class="icon-btn" style="width:28px;height:28px;color:var(--red);" data-action="del-activity" data-id="' + da.id + '">' + icon('trash', true) + '</button></div>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+      }
+      return html;
+    }
+
+    /* --------------------- SEKME 4: GELİRLER (MAAŞ GÜNÜ 15'İ + MESAİ) --------------------- */
+    function renderIncomesTab(m) {
+      var sorted = app.data.incomes.slice().sort(function(a, b) { return (a.day || 15) - (b.day || 15); });
+      var html = '<section class="card">' +
+        '<div class="row-between">' +
+          '<div><span class="item-sub">Aylık Toplam Gelir</span><div style="font-size:23px;font-weight:800;color:var(--green);">+' + fmt(m.totalInc) + '</div></div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button class="btn btn-indigo" data-action="open-overtime">⏱ Mesai</button>' +
+            '<button class="btn btn-green" data-action="add-income">+ Gelir</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="row-between item-sub" style="margin-top:9px;padding-top:9px;border-top:1px solid var(--line);">' +
+          '<span>Bu Ay Kasaya Geçen: <strong style="color:var(--green);">' + fmt(m.recInc) + '</strong></span>' +
+          '<span>Beklenen: <strong>' + fmt(pos(m.totalInc - m.recInc)) + '</strong></span>' +
+        '</div>' +
+      '</section>';
+
+      for (var i = 0; i < sorted.length; i++) {
+        var inc = sorted[i];
+        var isRec = inc.receivedYm === m.curYm;
+        var isCont = inc.frequency !== 'once';
+        html += '<section class="card">' +
+          '<div class="row-start">' +
+            '<div class="item-left">' +
+              '<div class="cat-avatar" style="background:' + (inc.isOvertime ? 'var(--indigo)' : 'var(--green)') + ';"><small>AYIN</small><span>' + inc.day + '</span></div>' +
+              '<div style="min-width:0;">' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                  '<span class="badge ' + (isCont ? 'b-green' : 'b-orange') + '">' + (isCont ? '🔄 Sürekli (Her Ay)' : '⚡ Tek Seferlik') + '</span>' +
+                  (inc.customDate ? '<span class="badge b-gray">' + formatIsoTR(inc.customDate) + '</span>' : '') +
+                '</div>' +
+                '<div class="item-title" style="margin-top:4px;">' + esc(inc.title) + '</div>' +
+                '<div class="item-sub">' + esc(inc.note || ('Her ayın ' + inc.day + '\'i')) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<strong style="font-size:15.5px;font-weight:800;color:var(--green);">+' + fmt(inc.amount) + '</strong>' +
+          '</div>' +
+          '<div class="card-footer">' +
+            '<button class="btn ' + (isRec ? 'btn-soft-green' : 'btn-green') + '" data-action="receive-inc" data-id="' + inc.id + '">' +
+              (isRec ? '✓ Kasaya Geçti (Geri Al)' : '💼 Hesaba Geçti (Kasaya Ekle)') +
+            '</button>' +
+            '<div style="display:flex;gap:5px;">' +
+              (inc.isOvertime ? '<button class="btn btn-soft-blue" data-action="open-overtime" data-id="' + inc.id + '">Saat & Gün</button>' : '') +
+              '<button class="icon-btn" style="width:30px;height:30px;" data-action="edit-inc" data-id="' + inc.id + '">' + icon('edit', true) + '</button>' +
+              '<button class="icon-btn" style="width:30px;height:30px;color:var(--red);" data-action="del-inc" data-id="' + inc.id + '">' + icon('trash', true) + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+      }
+      return html;
+    }
+
+    /* --------------------- SEKME 5: AY SONU EKSTRESİ & ÖNERİLENLER --------------------- */
+    function getAvailableMonths() {
+      var map = {};
+      var nowP = getIstanbulParts();
+      map[nowP.ym] = true;
+      map['2026-12'] = true;
+      map['2027-01'] = true;
+      for (var i = 0; i < app.data.ledger.length; i++) if (app.data.ledger[i].ym) map[app.data.ledger[i].ym] = true;
+      for (var j = 0; j < app.data.expenses.length; j++) if (app.data.expenses[j].date) map[app.data.expenses[j].date.slice(0, 7)] = true;
+      for (var k = 0; k < app.data.activities.length; k++) if (app.data.activities[k].date) map[app.data.activities[k].date.slice(0, 7)] = true;
+      return Object.keys(map).sort().reverse();
+    }
+
+    function buildStatementData(ym) {
+      var incSum = 0, billSum = 0, debtSum = 0, lateFeePaidSum = 0, expSum = 0, actSum = 0;
+      var catTotals = {};
+      var monthLedger = [];
+
+      for (var i = 0; i < app.data.ledger.length; i++) {
+        var lg = app.data.ledger[i];
+        if (lg.ym !== ym) continue;
+        monthLedger.push(lg);
+        if (lg.kind === 'income') incSum = r2(incSum + pos(lg.amount));
+        else if (lg.kind === 'bill') {
+          billSum = r2(billSum + pos(lg.amount));
+          catTotals['Faturalar & Kira'] = r2((catTotals['Faturalar & Kira'] || 0) + pos(lg.amount));
+        } else if (lg.kind === 'debt') {
+          debtSum = r2(debtSum + pos(lg.amount));
+          lateFeePaidSum = r2(lateFeePaidSum + pos(lg.lateFee));
+          catTotals['Kredi & Borç Ödemeleri'] = r2((catTotals['Kredi & Borç Ödemeleri'] || 0) + pos(lg.amount));
+        }
+      }
+
+      for (var e = 0; e < app.data.expenses.length; e++) {
+        var ex = app.data.expenses[e];
+        if ((ex.date || '').slice(0, 7) !== ym) continue;
+        var ci = getCatInfo(ex.category);
+        if (ex.category === 'aktivite') actSum = r2(actSum + pos(ex.amount));
+        else expSum = r2(expSum + pos(ex.amount));
+        catTotals[ci.emoji + ' ' + ci.label] = r2((catTotals[ci.emoji + ' ' + ci.label] || 0) + pos(ex.amount));
+      }
+
+      var actsDone = [], actsPlanned = [];
+      for (var a = 0; a < app.data.activities.length; a++) {
+        var ac = app.data.activities[a];
+        var aYm = (ac.completedDate || ac.date || '').slice(0, 7);
+        if (aYm !== ym) continue;
+        if (ac.status === 'done') actsDone.push(ac); else actsPlanned.push(ac);
+      }
+
+      var totalOut = r2(billSum + debtSum + expSum + actSum);
+      var catArr = Object.keys(catTotals).map(function(k) {
+        return { label: k, amount: catTotals[k], pct: totalOut > 0 ? Math.round((catTotals[k] / totalOut) * 100) : 0 };
+      }).sort(function(x, y) { return y.amount - x.amount; });
+
+      return {
+        ym: ym, incSum: incSum, billSum: billSum, debtSum: debtSum,
+        lateFeePaidSum: lateFeePaidSum, expSum: expSum, actSum: actSum,
+        totalOut: totalOut, netDiff: r2(incSum - totalOut),
+        catArr: catArr, actsDone: actsDone, actsPlanned: actsPlanned, ledger: monthLedger
+      };
+    }
+
+    function renderStatementTab(m) {
+      var html = '<div class="segmented seg-2 no-print">' +
+        '<button class="seg-btn' + (app.stmtSub === 'report' ? ' active' : '') + '" data-action="stmt-sub" data-sub="report">📊 Ay Sonu Ekstresi</button>' +
+        '<button class="seg-btn' + (app.stmtSub === 'advisor' ? ' active' : '') + '" data-action="stmt-sub" data-sub="advisor">💡 Önerilenler & Strateji</button>' +
+      '</div>';
+
+      if (app.stmtSub === 'report') {
+        var months = getAvailableMonths();
+        var selYm = app.data.selectedStatementYm || m.curYm;
+        var st = buildStatementData(selYm);
+        var nowP = getIstanbulParts();
+        var maxDayOfMonth = new Date(nowP.year, nowP.month, 0).getDate();
+        var isEndOfMonth = nowP.day >= (maxDayOfMonth - 3);
+
+        if (isEndOfMonth && selYm === nowP.ym) {
+          html += '<div class="card" style="border-left:4px solid var(--blue);background:rgba(0,122,255,0.06);">' +
+            '<span class="badge b-blue">📅 Ay Sonu Ekstreniz Hazır</span>' +
+            '<div style="font-weight:800;margin-top:4px;">' + formatYmTR(selYm) + ' Dönem Özeti Oluşturuldu</div>' +
+            '<div class="item-sub">Ayın son günlerindesiniz. Nereye ne harcadığınızı ve tamamladığınız aktiviteleri aşağıdan inceleyip PDF olarak kaydedebilirsiniz.</div>' +
+          '</div>';
+        }
+
+        // Dönem Seçici + Yazdır / Kopyala
+        html += '<div class="card row-between no-print" style="padding:10px 13px;">' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<span class="item-sub" style="font-weight:700;">Dönem:</span>' +
+            '<select id="stmtMonthSelect" style="border:none;background:var(--pill);padding:6px 10px;border-radius:10px;font-weight:800;font-size:13px;">';
+        for (var i = 0; i < months.length; i++) {
+          html += '<option value="' + months[i] + '"' + (months[i] === selYm ? ' selected' : '') + '>' + formatYmTR(months[i]) + '</option>';
+        }
+        html += '</select></div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button class="btn btn-soft-blue" data-action="copy-statement">📋 Kopyala</button>' +
+            '<button class="btn btn-primary" data-action="print-statement">🖨️ PDF / Yazdır</button>' +
+          '</div>' +
+        '</div>';
+
+        // Dönem Özeti Kartı
+        html += '<section class="card">' +
+          '<div class="row-between"><strong style="font-size:15px;">' + formatYmTR(selYm) + ' Hesap Ekstresi</strong><span class="badge b-gray">Kasa: ' + fmt(m.kasa) + '</span></div>' +
+          '<div class="grid-2" style="margin-top:10px;">' +
+            '<div class="sub-box" style="margin:0;"><span class="item-sub">Tahsil Edilen Gelir</span><div style="font-size:15px;font-weight:800;color:var(--green);">+' + fmt(st.incSum) + '</div></div>' +
+            '<div class="sub-box" style="margin:0;"><span class="item-sub">Toplam Çıkış & Harcama</span><div style="font-size:15px;font-weight:800;color:var(--red);">-' + fmt(st.totalOut) + '</div></div>' +
+            '<div class="sub-box" style="margin:0;"><span class="item-sub">Fatura & Kira Ödemesi</span><div style="font-weight:800;">' + fmt(st.billSum) + '</div></div>' +
+            '<div class="sub-box" style="margin:0;"><span class="item-sub">Kredi & Borç Ödemesi</span><div style="font-weight:800;">' + fmt(st.debtSum) + (st.lateFeePaidSum > 0 ? ' <small style="color:var(--red);">(' + fmt(st.lateFeePaidSum) + ' faiz)</small>' : '') + '</div></div>' +
+            '<div class="sub-box" style="margin:0;"><span class="item-sub">Günlük Harcamalar</span><div style="font-weight:800;">' + fmt(st.expSum) + '</div></div>' +
+            '<div class="sub-box" style="margin:0;"><span class="item-sub">Aktivite Maliyeti (' + st.actsDone.length + ')</span><div style="font-weight:800;">' + fmt(st.actSum) + '</div></div>' +
+          '</div>' +
+          '<div class="row-between" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line);">' +
+            '<span style="font-weight:700;">Net Dönem Farkı:</span>' +
+            '<strong style="font-size:16px;color:' + (st.netDiff >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (st.netDiff >= 0 ? '+' : '') + fmt(st.netDiff) + '</strong>' +
+          '</div>' +
+        '</section>';
+
+        // Nereye Ne Harcadım? Kategori Çubukları
+        html += '<section class="card">' +
+          '<strong style="font-size:14px;display:block;margin-bottom:8px;">📊 Nereye Ne Harcadım? (Kategori Dağılımı)</strong>';
+        if (st.catArr.length === 0) {
+          html += '<div class="item-sub">Bu dönemde henüz gerçekleşmiş ödeme veya harcama kaydı yok. Harcama yazdıkça veya fatura/taksit ödedikçe otomatik oluşur.</div>';
+        } else {
+          for (var c = 0; c < st.catArr.length; c++) {
+            var ca = st.catArr[c];
+            html += '<div style="margin-top:9px;">' +
+              '<div class="row-between" style="font-size:12px;margin-bottom:3px;"><strong>' + esc(ca.label) + '</strong><span><strong>' + fmt(ca.amount) + '</strong> (%' + ca.pct + ')</span></div>' +
+              '<div class="progress-track"><div class="progress-fill" style="width:' + Math.max(4, ca.pct) + '%;background:var(--blue);"></div></div>' +
+            '</div>';
+          }
+        }
+        html += '</section>';
+
+        // Bu Ay Ne Yaptım? Aktivite Raporu
+        html += '<section class="card">' +
+          '<strong style="font-size:14px;display:block;margin-bottom:6px;">🎯 Bu Ay Ne Yaptım? (Aktivite Özeti)</strong>';
+        if (st.actsDone.length === 0 && st.actsPlanned.length === 0) {
+          html += '<div class="item-sub">Bu dönem için kayıtlı aktivite yok.</div>';
+        } else {
+          for (var d1 = 0; d1 < st.actsDone.length; d1++) {
+            var ad = st.actsDone[d1];
+            html += '<div class="compact-row"><span>✓ <strong>' + esc(ad.title) + '</strong> <small class="item-sub">(' + formatIsoTR(ad.completedDate || ad.date) + ')</small></span><strong style="color:var(--green);">' + fmt(ad.actualCost || ad.estCost) + '</strong></div>';
+          }
+          for (var p1 = 0; p1 < st.actsPlanned.length; p1++) {
+            var ap = st.actsPlanned[p1];
+            html += '<div class="compact-row"><span>⏳ ' + esc(ap.title) + ' <small class="item-sub">(Planlanan: ' + formatIsoTR(ap.date) + ')</small></span><span class="item-sub">' + fmt(ap.estCost) + '</span></div>';
+          }
+        }
+        html += '</section>';
+
+        // Kronolojik Hesap Ekstresi Hareketleri
+        html += '<section class="card">' +
+          '<strong style="font-size:14px;display:block;margin-bottom:6px;">🧾 Kronolojik Ekstre Hareketleri (' + st.ledger.length + ')</strong>';
+        if (st.ledger.length === 0) {
+          html += '<div class="item-sub">Bu ay yapılan tüm gelir tahsilatı, harcama ve kredi/fatura ödemeleri banka ekstresi sırasıyla burada listelenir.</div>';
+        } else {
+          html += '<div class="list-divide">';
+          for (var l = 0; l < st.ledger.length; l++) {
+            var lg = st.ledger[l];
+            var isPlus = lg.kind === 'income' || (lg.kind === 'kasa' && lg.amount >= 0);
+            html += '<div class="compact-row">' +
+              '<div><div style="font-weight:700;font-size:12.5px;">' + esc(lg.title) + '</div>' +
+              '<div class="item-sub">' + formatIsoTR(lg.date) + (lg.viaKasa ? ' • 💼 Kasa' : '') + (lg.lateFee > 0 ? ' • +' + fmt(lg.lateFee) + ' gecikme faizi' : '') + '</div></div>' +
+              '<strong style="color:' + (isPlus ? 'var(--green)' : 'var(--red)') + ';">' + (isPlus ? '+' : '-') + fmt(Math.abs(lg.amount)) + '</strong>' +
+            '</div>';
+          }
+          html += '</div>';
+        }
+        html += '</section>';
+
+        setTimeout(function() {
+          var sel = document.getElementById('stmtMonthSelect');
+          if (sel) {
+            sel.onchange = function() {
+              app.data.selectedStatementYm = sel.value;
+              saveState(); render();
+            };
+          }
+        }, 0);
+      } else {
+        // ÖNERİLENLER & ERKEN KAPAMA STRATEJİSİ
+        var top = m.loansSorted[0];
+        var simVal = pos(app.data.simCash || 30100);
+        html += '<section class="card" style="border-left:4px solid var(--green);">' +
+          '<span class="badge b-green">✦ 1. Erken Kapama Hedefi</span>' +
+          (top
+            ? '<div style="font-size:15px;font-weight:800;margin-top:6px;">' + esc(top.ob.title) + ' (%' + top.ob.interestRate + ' Faiz)</div>' +
+              '<p class="item-sub" style="margin:5px 0 0;">Erken kapama tutarı <strong>' + fmt(top.ev.loan.earlyPayoff) + '</strong>. Kapatıldığında vadeli ' + fmt(top.ev.loan.remTotal) + ' yerine ödenerek tam <strong style="color:var(--green);">+' + fmt(top.ev.loan.interestSaved) + ' faiz silinir!</strong> Kapatmayacağınız aylarda eldeki boş nakdi <strong>%4,08 günlük faizli Avans Hesaba</strong> park ederek aylık ~2.652 ₺ faiz kaybını durdurun.</p>'
+            : '<p class="item-sub">Aktif taksitli krediniz kalmadı!</p>') +
+        '</section>';
+
+        // Canlı Ekstra Nakit Simülatörü
+        var rem = simVal, simSteps = [], simSaved = 0;
+        for (var i2 = 0; i2 < m.loansSorted.length; i2++) {
+          var ln = m.loansSorted[i2];
+          if (rem >= ln.ev.loan.earlyPayoff && ln.ev.loan.earlyPayoff > 0) {
+            simSteps.push('✓ <strong>' + esc(ln.ob.title) + '</strong> erken kapatılır (' + fmt(ln.ev.loan.earlyPayoff) + ') → <strong style="color:var(--green);">+' + fmt(ln.ev.loan.interestSaved) + ' faiz silinir!</strong>');
+            rem = r2(rem - ln.ev.loan.earlyPayoff);
+            simSaved = r2(simSaved + ln.ev.loan.interestSaved);
+          }
+        }
+        if (rem > 50) {
+          simSteps.push('✓ Kalan <strong>' + fmt(rem) + '</strong> tutarı <strong>%4,08 Avans Hesap / %4,25 Kredi Kartı</strong> borcuna yatırarak aylık ~<strong>' + fmt(rem * 0.053) + '</strong> faiz+vergi kesintisini durdurun.');
+        }
+
+        html += '<section class="card">' +
+          '<span class="badge b-blue">Canlı Simülatör</span>' +
+          '<div style="font-weight:800;font-size:14px;margin-top:4px;">Elimdeki Ekstra Parayı Nereye Yatırmalıyım?</div>' +
+          '<div class="row-between" style="margin-top:8px;gap:7px;">' +
+            '<input type="number" id="simCashInput" value="' + simVal + '" step="500" style="flex:1;background:var(--pill);border:none;border-radius:10px;padding:8px 11px;font-size:15px;font-weight:800;color:var(--blue);outline:none;">' +
+            '<button class="btn btn-primary" data-action="apply-sim">Hesapla</button>' +
+          '</div>' +
+          '<div class="sub-box" style="font-size:12px;line-height:1.55;">' + simSteps.join('<br>') + '</div>' +
+        '</section>';
+
+        // Kredi Öncelik Listesi + 19 Haziran 2027 Dönüm Noktası
+        html += '<div class="section-head">Kredi Erken Kapama Öncelik Sırası</div>';
+        for (var q = 0; q < m.loansSorted.length; q++) {
+          var lItem = m.loansSorted[q];
+          html += '<div class="card" style="padding:11px 13px;">' +
+            '<div class="row-between"><span class="badge ' + (q === 0 ? 'b-green' : 'b-indigo') + '">#' + (q + 1) + ' • %' + lItem.ob.interestRate + ' Faiz</span><strong>Kapama: ' + fmt(lItem.ev.loan.earlyPayoff) + '</strong></div>' +
+            '<div style="font-weight:800;margin-top:4px;">' + esc(lItem.ob.title) + '</div>' +
+            '<div class="row-between item-sub" style="margin-top:3px;"><span style="color:var(--green);font-weight:700;">Silinecek Faiz: +' + fmt(lItem.ev.loan.interestSaved) + '</span><span>Taksit: ' + fmt(lItem.ob.monthlyInstallment) + '</span></div>' +
+          '</div>';
+        }
+
+        html += '<section class="card">' +
+          '<span class="badge b-orange">19 Haziran 2027 Dönüm Noktası & Takvim Uyumu</span>' +
+          '<div style="font-weight:800;margin-top:5px;">Akbank Kredisi Bitince Her Ay +61.706,22 ₺ Boşa Çıkıyor</div>' +
+          '<p class="item-sub" style="margin:5px 0 0;">Ayın 15\'inde maaş+mesai+yan hak paketiniz (<strong>74.150 ₺</strong>) yatarken, ayın 24-25\'inde Ahmet Bey ve Serkan Bey kira gelirleri (<strong>47.500 ₺</strong>) geliyor. Ayın 19-20\'sindeki takvim farkını yalnızca 4-5 gün Avans Hesap ile köprüleyip kiralar yatar yatmaz kapatmanız faizi en alt seviyede tutar.</p>' +
+        '</section>';
+      }
+      return html;
+    }
+
+    /* =====================================================================
+       9. TEK DİNAMİK BOTTOM SHEET PENCERELERİ (KASA, HARCAMA, AKTİVİTE, ÖDEME)
+       ===================================================================== */
+    function openSheet(title, bodyHtml) {
+      document.getElementById('sheetTitle').textContent = title;
+      document.getElementById('sheetBody').innerHTML = bodyHtml;
+      document.getElementById('sheetOverlay').classList.add('open');
+    }
+    function closeSheet() {
+      document.getElementById('sheetOverlay').classList.remove('open');
+      document.getElementById('sheetBody').innerHTML = '';
+    }
+
+    // KASA DÜZENLE / PARA GİRİŞ-ÇIKIŞ
+    function openKasaModal(mode) {
+      var md = mode || 'set';
+      openSheet('💼 Kasa (Elimdeki Para)', '' +
+        '<form id="kasaForm">' +
+          '<div class="sub-box row-between" style="margin:0 0 10px;"><span>Mevcut Kasa Bakiyesi:</span><strong style="font-size:17px;">' + fmt(app.data.kasaBalance) + '</strong></div>' +
+          '<div class="segmented seg-3" style="margin-bottom:10px;">' +
+            '<button type="button" class="seg-btn' + (md === 'set' ? ' active' : '') + '" data-km="set">= Net Eşitle</button>' +
+            '<button type="button" class="seg-btn' + (md === 'in' ? ' active' : '') + '" data-km="in">+ Para Girişi</button>' +
+            '<button type="button" class="seg-btn' + (md === 'out' ? ' active' : '') + '" data-km="out">- Para Çıkışı</button>' +
+          '</div>' +
+          '<input type="hidden" id="f_km" value="' + md + '">' +
+          '<div class="form-group">' +
+            '<div class="field"><label>Tutar (₺)</label><input type="number" step="0.01" class="lg" id="f_kAmt" value="' + (md === 'set' ? r2(app.data.kasaBalance) : '') + '" placeholder="0,00" required></div>' +
+            '<div class="field"><label>Açıklama (Opsiyonel)</label><input type="text" id="f_kNote" placeholder="Örn: Nakit sayımı, ATM çekim..."></div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Kasayı Güncelle</button>' +
+        '</form>');
+
+      var fm = document.getElementById('kasaForm');
+      var bts = fm.querySelectorAll('[data-km]');
+      for (var i = 0; i < bts.length; i++) {
+        bts[i].addEventListener('click', function() {
+          for (var j = 0; j < bts.length; j++) bts[j].classList.remove('active');
+          this.classList.add('active');
+          document.getElementById('f_km').value = this.getAttribute('data-km');
+        });
+      }
+      fm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var op = document.getElementById('f_km').value;
+        var val = r2(document.getElementById('f_kAmt').value);
+        var nt = document.getElementById('f_kNote').value.trim();
+        if (op === 'set') {
+          var diff = r2(val - app.data.kasaBalance);
+          app.data.kasaBalance = val;
+          if (Math.abs(diff) > 0.01) addLedgerEntry({ kind: 'kasa', title: nt || 'Kasa Eşitleme', amount: diff, viaKasa: true });
+        } else if (op === 'in') {
+          app.data.kasaBalance = r2(app.data.kasaBalance + pos(val));
+          addLedgerEntry({ kind: 'kasa', title: nt || 'Kasaya Para Girişi', amount: pos(val), viaKasa: true });
+        } else {
+          app.data.kasaBalance = r2(app.data.kasaBalance - pos(val));
+          addLedgerEntry({ kind: 'kasa', title: nt || 'Kasadan Para Çıkışı', amount: -pos(val), viaKasa: true });
+        }
+        saveState(); closeSheet(); render(); toast('Kasa güncellendi: ' + fmt(app.data.kasaBalance));
+      });
+    }
+
+    // HIZLI / DETAYLI HARCAMA EKLE-DÜZENLE (Akaryakıt 3000, Sigara 130, Abur Cubur 50, Yemek 400 vb.)
+    function openExpenseModal(editId, preset) {
+      var ex = editId ? app.data.expenses.find(function(x) { return x.id === editId; }) : null;
+      var nowIso = getIstanbulParts().iso;
+      var cat = ex ? ex.category : (preset ? preset.cat : 'yemek');
+      var title = ex ? ex.title : (preset ? preset.title : '');
+      var amt = ex ? ex.amount : (preset ? preset.amt : '');
+      var dt = ex ? ex.date : nowIso;
+      var src = ex ? (ex.source || 'kasa') : 'kasa';
+
+      var catOpts = '';
+      for (var i = 0; i < EXPENSE_CATS.length; i++) {
+        var c = EXPENSE_CATS[i];
+        catOpts += '<option value="' + c.id + '"' + (c.id === cat ? ' selected' : '') + '>' + c.emoji + ' ' + c.label + '</option>';
+      }
+
+      openSheet(ex ? 'Harcamayı Düzenle' : '💸 Harcama Yaz', '' +
+        '<form id="expForm">' +
+          '<div class="form-group">' +
+            '<div class="field"><label>Kategori</label><select id="e_cat">' + catOpts + '</select></div>' +
+            '<div class="field"><label>Harcama Başlığı / Not</label><input type="text" id="e_title" value="' + esc(title) + '" placeholder="Örn: Akaryakıt, Sigara, Öğle Yemeği" required></div>' +
+            '<div class="field"><label>Tutar (₺)</label><input type="number" step="0.01" min="0.01" class="lg" id="e_amt" value="' + amt + '" placeholder="0,00" required></div>' +
+            '<div class="grid-2" style="border-top:1px solid var(--line);">' +
+              '<div class="field"><label>Tarih</label><input type="date" id="e_date" value="' + esc(dt) + '" required></div>' +
+              '<div class="field"><label>Ödeme Kaynağı</label><select id="e_src">' +
+                '<option value="kasa"' + (src === 'kasa' ? ' selected' : '') + '>💼 Kasa / Nakit</option>' +
+                '<option value="card"' + (src === 'card' ? ' selected' : '') + '>💳 Kredi Kartı</option>' +
+              '</select></div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">' + (ex ? 'Güncelle' : 'Harcamayı Kaydet') + '</button>' +
+        '</form>');
+
+      document.getElementById('e_cat').addEventListener('change', function() {
+        var tEl = document.getElementById('e_title');
+        if (!tEl.value.trim()) tEl.value = getCatInfo(this.value).label;
+      });
+
+      document.getElementById('expForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var nCat = document.getElementById('e_cat').value;
+        var nTitle = document.getElementById('e_title').value.trim() || getCatInfo(nCat).label;
+        var nAmt = pos(document.getElementById('e_amt').value);
+        var nDate = document.getElementById('e_date').value || nowIso;
+        var nSrc = document.getElementById('e_src').value;
+        if (nAmt <= 0) return;
+
+        var cc = app.data.obligations.find(function(x) { return x.type === 'card'; });
+        if (ex) {
+          // Eski etkiyi geri al
+          if (ex.source === 'kasa') app.data.kasaBalance = r2(app.data.kasaBalance + pos(ex.amount));
+          else if (ex.source === 'card' && cc) cc.totalDebt = pos(cc.totalDebt - pos(ex.amount));
+          ex.category = nCat; ex.title = nTitle; ex.amount = nAmt; ex.date = nDate; ex.source = nSrc;
+        } else {
+          app.data.expenses.unshift({ id: 'ex_' + Date.now(), category: nCat, title: nTitle, amount: nAmt, date: nDate, source: nSrc });
+          addLedgerEntry({ date: nDate, kind: 'expense', category: nCat, title: getCatInfo(nCat).emoji + ' ' + nTitle, amount: nAmt, viaKasa: nSrc === 'kasa' });
+        }
+        if (nSrc === 'kasa') app.data.kasaBalance = r2(app.data.kasaBalance - nAmt);
+        else if (nSrc === 'card' && cc) cc.totalDebt = r2(pos(cc.totalDebt) + nAmt);
+
+        saveState(); closeSheet(); render();
+        toast(nTitle + ' (' + fmt(nAmt) + ') kaydedildi');
+      });
+    }
+
+    // AKTİVİTE PLANLA / TAMAMLA
+    function openActivityModal(editId) {
+      var ex = editId ? app.data.activities.find(function(x) { return x.id === editId; }) : null;
+      var nowIso = getIstanbulParts().iso;
+      openSheet(ex ? 'Aktiviteyi Düzenle' : '🎯 Yeni Aktivite Planla', '' +
+        '<form id="actForm">' +
+          '<div class="form-group">' +
+            '<div class="field"><label>Yapılacak Aktivite Adı</label><input type="text" id="a_title" value="' + esc(ex ? ex.title : '') + '" placeholder="Örn: Hafta sonu kahvaltı, Sinema, Bakım" required></div>' +
+            '<div class="field"><label>Tahmini Bütçe / Maliyet (₺)</label><input type="number" step="0.01" min="0" class="lg" id="a_cost" value="' + (ex ? ex.estCost : '') + '" placeholder="0,00" required></div>' +
+            '<div class="field"><label>Planlanan Tarih</label><input type="date" id="a_date" value="' + esc(ex ? ex.date : nowIso) + '" required></div>' +
+            '<div class="field"><label>Not</label><input type="text" id="a_note" value="' + esc(ex ? (ex.note || '') : '') + '" placeholder="İsteğe bağlı detay..."></div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Aktiviteyi Kaydet</button>' +
+        '</form>');
+
+      document.getElementById('actForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var t = document.getElementById('a_title').value.trim();
+        var c = pos(document.getElementById('a_cost').value);
+        var d = document.getElementById('a_date').value || nowIso;
+        var n = document.getElementById('a_note').value.trim();
+        if (!t) return;
+        if (ex) { ex.title = t; ex.estCost = c; ex.date = d; ex.note = n; }
+        else app.data.activities.unshift({ id: 'act_' + Date.now(), title: t, estCost: c, actualCost: 0, date: d, status: 'planned', note: n });
+        app.dailySub = 'activities';
+        saveState(); closeSheet(); render(); toast('Aktivite planlandı 🎯');
+      });
+    }
+
+    function openCompleteActivityModal(id) {
+      var ac = app.data.activities.find(function(x) { return x.id === id; });
+      if (!ac) return;
+      var nowIso = getIstanbulParts().iso;
+      openSheet('✓ Aktiviteyi Tamamla', '' +
+        '<form id="compActForm">' +
+          '<div class="sub-box" style="margin-top:0;"><strong>🎯 ' + esc(ac.title) + '</strong><div class="item-sub">Tahmini Bütçe: ' + fmt(ac.estCost) + '</div></div>' +
+          '<div class="form-group" style="margin-top:10px;">' +
+            '<div class="field"><label>Gerçekleşen Harcama Tutarı (₺)</label><input type="number" step="0.01" min="0" class="lg" id="ca_amt" value="' + ac.estCost + '" required></div>' +
+            '<div class="field"><label>Tamamlanma Tarihi</label><input type="date" id="ca_date" value="' + nowIso + '" required></div>' +
+          '</div>' +
+          '<label class="check-row" style="margin-top:10px;"><span>💼 Harcamayı Kasa\'dan düş ve Ekstreye işle</span><input type="checkbox" id="ca_kasa" checked></label>' +
+          '<button type="submit" class="btn btn-green btn-block" style="margin-top:12px;">Tamamlandı İşaretle</button>' +
+        '</form>');
+
+      document.getElementById('compActForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var actual = pos(document.getElementById('ca_amt').value);
+        var dt = document.getElementById('ca_date').value || nowIso;
+        var useKasa = document.getElementById('ca_kasa').checked;
+        ac.status = 'done'; ac.actualCost = actual; ac.completedDate = dt;
+        if (actual > 0) {
+          app.data.expenses.unshift({ id: 'ex_act_' + Date.now(), category: 'aktivite', title: 'Aktivite: ' + ac.title, amount: actual, date: dt, source: useKasa ? 'kasa' : 'other' });
+          if (useKasa) app.data.kasaBalance = r2(app.data.kasaBalance - actual);
+          addLedgerEntry({ date: dt, kind: 'activity', category: 'aktivite', title: '🎯 ' + ac.title, amount: actual, viaKasa: useKasa });
+        }
+        saveState(); closeSheet(); render(); toast('Aktivite tamamlandı & ekstreye işlendi ✓');
+      });
+    }
+
+    // ÖDEME ONAY & KASADAN DÜŞME MODALI (GECİKME FAİZİ DAHİL)
+    function openPayObligationModal(id, forceCustom) {
+      if (id === 'market_box') { openMarketModal('pay'); return; }
+      var ob = app.data.obligations.find(function(x) { return x.id === id; });
+      if (!ob) return;
+      var ev = evalObligation(ob);
+      var defAmt = forceCustom ? ev.overallDebt : ev.due;
+      if (defAmt <= 0 && (ob.type === 'card' || ob.type === 'kmh')) defAmt = pos(ob.totalDebt);
+
+      openSheet('Ödeme Yap: ' + ob.title, '' +
+        '<form id="payObForm">' +
+          (ev.lateFee > 0
+            ? '<div class="late-box" style="margin-top:0;">🚨 <strong>' + ev.overdueDays + ' Günlük Gecikme Faizi Dahil:</strong> Normal tutar ' + fmt(ev.baseDue) + ' + Gecikme faizi <strong>' + fmt(ev.lateFee) + '</strong></div>'
+            : '') +
+          '<div class="form-group">' +
+            '<div class="field"><label>Ödenecek Tutar (₺)</label><input type="number" step="0.01" min="0.01" class="lg" id="po_amt" value="' + r2(defAmt) + '" ' + (ob.type === 'loan' || ob.type === 'bill' ? '' : '') + ' required></div>' +
+          '</div>' +
+          (ob.type === 'card' || ob.type === 'kmh'
+            ? '<div style="display:flex;gap:6px;margin-top:8px;">' +
+                '<button type="button" class="badge b-orange" id="btnSetMin">Asgari (' + fmt(ev.due) + ')</button>' +
+                '<button type="button" class="badge b-green" id="btnSetFull">Tamamını Kapat (' + fmt(ev.overallDebt) + ')</button>' +
+              '</div>'
+            : '') +
+          '<label class="check-row" style="margin-top:10px;"><span>💼 Kasa bakiyemden (' + fmt(app.data.kasaBalance) + ') düş</span><input type="checkbox" id="po_kasa" checked></label>' +
+          '<button type="submit" class="btn btn-green btn-block" style="margin-top:12px;">Ödemeyi Onayla & Kaydet</button>' +
+        '</form>');
+
+      var bMin = document.getElementById('btnSetMin'), bFull = document.getElementById('btnSetFull');
+      if (bMin) bMin.onclick = function() { document.getElementById('po_amt').value = r2(ev.due); };
+      if (bFull) bFull.onclick = function() { document.getElementById('po_amt').value = r2(ev.overallDebt); };
+
+      document.getElementById('payObForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var payVal = pos(document.getElementById('po_amt').value);
+        var useKasa = document.getElementById('po_kasa').checked;
+        if (payVal <= 0) return;
+
+        if (useKasa) app.data.kasaBalance = r2(app.data.kasaBalance - payVal);
+
+        if (ob.type === 'loan') {
+          ob.paidMonths = Math.min(ob.totalMonths, (parseInt(ob.paidMonths, 10) || 0) + 1);
+          ob.nextDueDate = advanceIsoByOneMonth(ob.nextDueDate, ob.day);
+          ob.manualEarly = false;
+          addLedgerEntry({ kind: 'debt', title: '🏦 ' + ob.title + ' (' + ob.paidMonths + '/' + ob.totalMonths + '. Taksit)', amount: payVal, lateFee: ev.lateFee, viaKasa: useKasa });
+        } else if (ob.type === 'bill') {
+          ob.nextDueDate = advanceIsoByOneMonth(ob.nextDueDate, ob.day);
+          addLedgerEntry({ kind: 'bill', title: '🧾 ' + ob.title, amount: payVal, viaKasa: useKasa });
+        } else if (ob.type === 'card' || ob.type === 'kmh') {
+          var principalPaid = pos(payVal - ev.lateFee);
+          ob.totalDebt = pos(ob.totalDebt - principalPaid);
+          ob.paidThisCycle = r2((ob.paidThisCycle || 0) + principalPaid);
+          var afterEv = evalObligation(ob);
+          if (afterEv.isDone) {
+            ob.nextDueDate = advanceIsoByOneMonth(ob.nextDueDate, ob.day);
+            ob.paidThisCycle = 0;
+            if (ob.type === 'card') ob.statementDebt = ob.totalDebt;
+          }
+          addLedgerEntry({ kind: 'debt', title: '💳 ' + ob.title + ' Ödemesi', amount: payVal, lateFee: ev.lateFee, viaKasa: useKasa });
+        } else if (ob.type === 'personal') {
+          ob.amount = pos(ob.amount - payVal);
+          addLedgerEntry({ kind: 'debt', title: '🤝 ' + ob.title, amount: payVal, viaKasa: useKasa });
+        }
+
+        saveState(); closeSheet(); render();
+        toast('Ödeme kaydedildi & ekstreye işlendi ✓');
+      });
+    }
+
+    // MESAİ GÜNCELLEME (SAAT + ÜCRET + YATMA GÜNÜ 1-31 + ÖZEL TARİH)
+    function openOvertimeModal(incId) {
+      var inc = app.data.incomes.find(function(x) { return incId ? x.id === incId : x.isOvertime; }) || app.data.incomes[1];
+      var h = inc ? (Number(inc.hours) || 85) : 85;
+      var r = inc ? (Number(inc.hourlyRate) || 200) : 200;
+      var day = inc ? (parseInt(inc.day, 10) || 15) : 15;
+      var cDate = inc ? (inc.customDate || '') : '';
+
+      openSheet('⏱ Mesai Saati & Yatma Zamanı', '' +
+        '<form id="otForm">' +
+          '<div class="form-group">' +
+            '<div class="field"><label>Toplam Mesai Saati</label><input type="number" step="0.5" min="0" id="f_otH" value="' + h + '" required></div>' +
+            '<div class="field"><label>Saatlik Mesai Ücreti (₺)</label><input type="number" step="0.01" min="0" id="f_otR" value="' + r + '" required></div>' +
+            '<div class="field"><label style="color:var(--blue);">Mesai Yatma Günü (Ayın 1-31\'i)</label><input type="number" min="1" max="31" id="f_otDay" value="' + day + '" required></div>' +
+            '<div class="field"><label>Özel Yatma Tarihi (Opsiyonel)</label><input type="date" id="f_otDate" value="' + esc(cDate) + '"></div>' +
+          '</div>' +
+          '<div class="sub-box row-between" style="margin:11px 0;"><span>Hesaplanan Mesai:</span><strong id="otLiveTotal" style="font-size:18px;color:var(--green);">' + fmt(h * r) + '</strong></div>' +
+          '<button type="submit" class="btn btn-green btn-block">Mesaiyi Kaydet</button>' +
+        '</form>');
+
+      var hEl = document.getElementById('f_otH'), rEl = document.getElementById('f_otR'), dEl = document.getElementById('f_otDay'), dtEl = document.getElementById('f_otDate');
+      function recalc() { document.getElementById('otLiveTotal').textContent = fmt((parseFloat(hEl.value) || 0) * (parseFloat(rEl.value) || 0)); }
+      hEl.addEventListener('input', recalc); rEl.addEventListener('input', recalc);
+      dtEl.addEventListener('change', function() {
+        if (dtEl.value && dtEl.value.split('-').length === 3) dEl.value = parseInt(dtEl.value.split('-')[2], 10) || 15;
+      });
+      document.getElementById('otForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var nh = pos(hEl.value), nr = pos(rEl.value), nd = Math.min(31, Math.max(1, parseInt(dEl.value, 10) || 15));
+        if (inc) {
+          inc.hours = nh; inc.hourlyRate = nr; inc.amount = r2(nh * nr);
+          inc.day = nd; inc.customDate = dtEl.value || '';
+          inc.note = nh + ' saat × ' + nr + ' ₺ saatlik ücret';
+        }
+        saveState(); closeSheet(); render(); toast('Mesai güncellendi (Ayın ' + nd + '\'i)');
+      });
+    }
+
+    // GELİR EKLE / DÜZENLE
+    function openIncomeModal(id) {
+      var ex = id ? app.data.incomes.find(function(x) { return x.id === id; }) : null;
+      var freq = ex ? (ex.frequency || 'recurring') : 'once';
+      openSheet(ex ? 'Geliri Düzenle' : 'Yeni Gelir Ekle', '' +
+        '<form id="incForm">' +
+          '<div class="segmented seg-2" style="margin-bottom:10px;">' +
+            '<button type="button" class="seg-btn' + (freq === 'recurring' ? ' active' : '') + '" data-fq="recurring">🔄 Sürekli (Her Ay)</button>' +
+            '<button type="button" class="seg-btn' + (freq === 'once' ? ' active' : '') + '" data-fq="once">⚡ Tek Seferlik</button>' +
+          '</div>' +
+          '<input type="hidden" id="i_fq" value="' + freq + '">' +
+          '<div class="form-group">' +
+            '<div class="field"><label>Gelir Adı</label><input type="text" id="i_title" value="' + esc(ex ? ex.title : '') + '" placeholder="Örn: Prim, Ek İş, Kira" required></div>' +
+            '<div class="field"><label>Tutar (₺)</label><input type="number" step="0.01" min="0.01" class="lg" id="i_amt" value="' + (ex ? ex.amount : '') + '" required></div>' +
+            '<div class="field"><label>Yatma Günü (Ayın 1-31\'i)</label><input type="number" min="1" max="31" id="i_day" value="' + (ex ? ex.day : 15) + '" required></div>' +
+            '<div class="field"><label>Özel Tarih (Opsiyonel)</label><input type="date" id="i_date" value="' + esc(ex ? (ex.customDate || '') : '') + '"></div>' +
+            '<div class="field"><label>Not</label><input type="text" id="i_note" value="' + esc(ex ? (ex.note || '') : '') + '"></div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-green btn-block" style="margin-top:12px;">Kaydet</button>' +
+        '</form>');
+
+      var fm = document.getElementById('incForm');
+      var fbs = fm.querySelectorAll('[data-fq]');
+      for (var i = 0; i < fbs.length; i++) {
+        fbs[i].onclick = function() {
+          for (var j = 0; j < fbs.length; j++) fbs[j].classList.remove('active');
+          this.classList.add('active');
+          document.getElementById('i_fq').value = this.getAttribute('data-fq');
+        };
+      }
+      fm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var t = document.getElementById('i_title').value.trim();
+        var a = pos(document.getElementById('i_amt').value);
+        var d = Math.min(31, Math.max(1, parseInt(document.getElementById('i_day').value, 10) || 15));
+        var fq = document.getElementById('i_fq').value;
+        var dt = document.getElementById('i_date').value || '';
+        var nt = document.getElementById('i_note').value.trim();
+        if (!t || a <= 0) return;
+        if (ex) { ex.title = t; ex.amount = a; ex.day = d; ex.frequency = fq; ex.customDate = dt; ex.note = nt; }
+        else app.data.incomes.push({ id: 'in_' + Date.now(), title: t, amount: a, day: d, customDate: dt, frequency: fq, receivedYm: '', note: nt });
+        saveState(); closeSheet(); render(); toast('Gelir kaydedildi');
+      });
+    }
+
+    // MARKET VERESİYE MODALI
+    function openMarketModal(mode) {
+      var md = mode || 'add';
+      var mk = app.data.market;
+      openSheet('🛒 Market Borç Hesabı', '' +
+        '<form id="mktForm">' +
+          '<div class="sub-box row-between" style="margin:0 0 10px;"><span>Güncel Market Borcu:</span><strong style="font-size:17px;">' + fmt(mk.balance) + '</strong></div>' +
+          '<div class="segmented seg-2" style="margin-bottom:10px;">' +
+            '<button type="button" class="seg-btn' + (md === 'add' ? ' active' : '') + '" data-mm="add">+ Borç Yaz</button>' +
+            '<button type="button" class="seg-btn' + (md === 'pay' ? ' active' : '') + '" data-mm="pay">- Ödeme Düş</button>' +
+          '</div>' +
+          '<input type="hidden" id="m_op" value="' + md + '">' +
+          '<div class="form-group">' +
+            '<div class="field"><label>Tutar (₺)</label><input type="number" step="0.01" min="0.01" class="lg" id="m_amt" value="' + (md === 'pay' && mk.balance > 0 ? mk.balance : '') + '" required></div>' +
+            '<div class="field"><label>Not</label><input type="text" id="m_note" placeholder="Örn: Haftalık mutfak"></div>' +
+          '</div>' +
+          '<label class="check-row" style="margin-top:10px;"><span>💼 Ödeme düşülürken Kasa\'dan düş ve Ekstreye yaz</span><input type="checkbox" id="m_kasa" checked></label>' +
+          '<button type="submit" class="btn btn-green btn-block" style="margin-top:12px;">Kaydet</button>' +
+        '</form>');
+
+      var fm = document.getElementById('mktForm');
+      var bts = fm.querySelectorAll('[data-mm]');
+      for (var i = 0; i < bts.length; i++) {
+        bts[i].onclick = function() {
+          for (var j = 0; j < bts.length; j++) bts[j].classList.remove('active');
+          this.classList.add('active');
+          document.getElementById('m_op').value = this.getAttribute('data-mm');
+        };
+      }
+      fm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var op = document.getElementById('m_op').value;
+        var val = pos(document.getElementById('m_amt').value);
+        var nt = document.getElementById('m_note').value.trim();
+        var useKasa = document.getElementById('m_kasa').checked;
+        if (op === 'add') {
+          mk.balance = r2(mk.balance + val);
+        } else {
+          var p = Math.min(mk.balance, val);
+          mk.balance = pos(mk.balance - p);
+          if (useKasa) app.data.kasaBalance = r2(app.data.kasaBalance - p);
+          if (p > 0) {
+            app.data.expenses.unshift({ id: 'ex_mkt_' + Date.now(), category: 'market', title: nt || 'Market Borç Ödemesi', amount: p, date: getIstanbulParts().iso, source: useKasa ? 'kasa' : 'other' });
+            addLedgerEntry({ kind: 'debt', category: 'market', title: '🛒 Market Borç Ödemesi', amount: p, viaKasa: useKasa });
+          }
+        }
+        saveState(); closeSheet(); render(); toast('Market bakiyesi: ' + fmt(mk.balance));
+      });
+    }
+
+    // FATURA / KREDİ / KART / AVANS / ELDEN BORÇ EKLE & DÜZENLE
+    function openObligationModal(editId, defType) {
+      var ex = editId ? app.data.obligations.find(function(x) { return x.id === editId; }) : null;
+      var tp = ex ? ex.type : (defType || 'bill');
+      var nowP = getIstanbulParts();
+      var defDue = ex ? ex.nextDueDate : buildIsoDate(nowP.year, nowP.month, 20);
+
+      var typeBar = ex ? '' : (
+        '<div class="scroll-pills" style="margin-bottom:4px;">' +
+          '<button type="button" class="pill-btn' + (tp === 'bill' ? ' active' : '') + '" data-obt="bill">🧾 Fatura/Kira</button>' +
+          '<button type="button" class="pill-btn' + (tp === 'loan' ? ' active' : '') + '" data-obt="loan">🏦 Taksitli Kredi</button>' +
+          '<button type="button" class="pill-btn' + (tp === 'card' ? ' active' : '') + '" data-obt="card">💳 Kredi Kartı</button>' +
+          '<button type="button" class="pill-btn' + (tp === 'kmh' ? ' active' : '') + '" data-obt="kmh">％ Avans (KMH)</button>' +
+          '<button type="button" class="pill-btn' + (tp === 'personal' ? ' active' : '') + '" data-obt="personal">🤝 Elden Borç</button>' +
+        '</div>'
+      );
+
+      var fields = '';
+      if (tp === 'loan') {
+        var evL = ex ? evalLoan(ex) : null;
+        fields = '<div class="form-group">' +
+          '<div class="field"><label>Kredi / Banka Adı</label><input type="text" id="o_title" value="' + esc(ex ? ex.title : '') + '" placeholder="Örn: Garanti İhtiyaç Kredisi" required></div>' +
+          '<div class="grid-2" style="border-top:1px solid var(--line);">' +
+            '<div class="field"><label>Çekilen Anapara (₺)</label><input type="number" step="0.01" id="o_prin" value="' + (ex ? ex.principal : '30000') + '" required></div>' +
+            '<div class="field"><label>Toplam Vade (Ay)</label><input type="number" min="1" id="o_months" value="' + (ex ? ex.totalMonths : '24') + '" required></div>' +
+          '</div>' +
+          '<div class="grid-2" style="border-top:1px solid var(--line);">' +
+            '<div class="field"><label>Aylık Akdi Faiz (%)</label><input type="number" step="0.01" id="o_rate" value="' + (ex ? ex.interestRate : '4.64') + '"></div>' +
+            '<div class="field"><label>Ödenen Taksit Sayısı</label><input type="number" min="0" id="o_paidM" value="' + (ex ? ex.paidMonths : '0') + '"></div>' +
+          '</div>' +
+          '<div class="grid-2" style="border-top:1px solid var(--line);">' +
+            '<div class="field"><label style="color:var(--blue);">Aylık Taksit (₺)</label><input type="number" step="0.01" id="o_inst" value="' + (ex ? ex.monthlyInstallment : '') + '" required></div>' +
+            '<div class="field"><label style="color:var(--indigo);">Erken Kapama (₺)</label><input type="number" step="0.01" id="o_early" value="' + (ex ? (evL ? r2(evL.earlyPayoff - evL.accruedLateFee) : ex.earlyPayoff) : '') + '"></div>' +
+          '</div>' +
+          '<div class="grid-2" style="border-top:1px solid var(--line);">' +
+            '<div class="field"><label style="color:var(--red);">Sıradaki Son Ödeme Tarihi</label><input type="date" id="o_due" value="' + esc(defDue) + '" required></div>' +
+            '<div class="field"><label>Özel Günlük Gecikme (₺ Ops.)</label><input type="number" step="0.01" id="o_dlate" value="' + (ex && ex.customDailyLateFee > 0 ? ex.customDailyLateFee : '') + '" placeholder="Otomatik"></div>' +
+          '</div>' +
+          '<div class="field"><label>Not</label><input type="text" id="o_note" value="' + esc(ex ? (ex.note || '') : '') + '"></div>' +
+        '</div>';
+      } else if (tp === 'card' || tp === 'kmh') {
+        fields = '<div class="form-group">' +
+          '<div class="field"><label>Başlık</label><input type="text" id="o_title" value="' + esc(ex ? ex.title : (tp === 'card' ? 'Kredi Kartı' : 'Avans Hesap (KMH)')) + '" required></div>' +
+          '<div class="field"><label>Toplam Güncel Borç (₺)</label><input type="number" step="0.01" class="lg" id="o_debt" value="' + (ex ? ex.totalDebt : '') + '" required></div>' +
+          '<div class="grid-2" style="border-top:1px solid var(--line);">' +
+            '<div class="field"><label>Son Ödeme Tarihi</label><input type="date" id="o_due" value="' + esc(defDue) + '" required></div>' +
+            '<div class="field"><label>Aylık Faiz (%)</label><input type="number" step="0.01" id="o_rate" value="' + (ex ? ex.interestRate : (tp === 'card' ? '4.25' : '4.08')) + '"></div>' +
+          '</div>' +
+          (tp === 'kmh'
+            ? '<div class="field"><label>Aylık Minimum Ödeme Tutarı (₺)</label><input type="number" step="0.01" id="o_minA" value="' + (ex ? ex.minAmount : '5732') + '"></div>'
+            : '<div class="field"><label>Özel Asgari Tutar (₺ — Boşsa %20/%40)</label><input type="number" step="0.01" id="o_cMin" value="' + (ex && ex.customMin > 0 ? ex.customMin : '') + '"></div>') +
+        '</div>';
+      } else {
+        fields = '<div class="form-group">' +
+          '<div class="field"><label>' + (tp === 'personal' ? 'Kime / Elden Borç Adı' : 'Fatura veya Kira Adı') + '</label><input type="text" id="o_title" value="' + esc(ex ? ex.title : '') + '" required></div>' +
+          '<div class="field"><label>Tutar (₺)</label><input type="number" step="0.01" min="0.01" class="lg" id="o_amt" value="' + (ex ? ex.amount : '') + '" required></div>' +
+          '<div class="field"><label>Son Ödeme Tarihi</label><input type="date" id="o_due" value="' + esc(defDue) + '" required></div>' +
+          '<div class="field"><label>Not</label><input type="text" id="o_note" value="' + esc(ex ? (ex.note || '') : '') + '"></div>' +
+        '</div>';
+      }
+
+      openSheet(ex ? 'Kaydı Düzenle' : 'Yeni Ödeme / Borç Ekle',
+        typeBar + '<form id="obForm">' + fields + '<button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Kaydet</button></form>');
+
+      var tBtns = document.getElementById('sheetBody').querySelectorAll('[data-obt]');
+      for (var b = 0; b < tBtns.length; b++) {
+        tBtns[b].onclick = function() { openObligationModal(null, this.getAttribute('data-obt')); };
+      }
+
+      if (tp === 'loan') {
+        var pEl = document.getElementById('o_prin'), mEl = document.getElementById('o_months'), rEl = document.getElementById('o_rate'), iEl = document.getElementById('o_inst');
+        function autoLoanCalc() {
+          var P = pos(pEl.value), n = Math.max(1, parseInt(mEl.value, 10) || 1), r = ((parseFloat(rEl.value) || 0) / 100) * 1.30;
+          if (P <= 0) return;
+          var pmt = r === 0 ? (P / n) : (P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+          iEl.value = r2(pmt);
+        }
+        if (!ex) autoLoanCalc();
+        pEl.addEventListener('input', autoLoanCalc); mEl.addEventListener('input', autoLoanCalc); rEl.addEventListener('input', autoLoanCalc);
+      }
+
+      document.getElementById('obForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var title = document.getElementById('o_title').value.trim();
+        var dueIso = document.getElementById('o_due').value || defDue;
+        var parsedD = parseIsoLocal(dueIso);
+        var anchorDay = parsedD ? parsedD.d : 15;
+        if (!title) return;
+
+        if (tp === 'loan') {
+          var P = pos(document.getElementById('o_prin').value);
+          var n = Math.max(1, parseInt(document.getElementById('o_months').value, 10) || 12);
+          var rt = r2(document.getElementById('o_rate').value);
+          var pm = Math.min(n, Math.max(0, parseInt(document.getElementById('o_paidM').value, 10) || 0));
+          var inst = pos(document.getElementById('o_inst').value);
+          var ear = pos(document.getElementById('o_early').value) || P;
+          var dl = pos(document.getElementById('o_dlate').value);
+          var nt = document.getElementById('o_note').value.trim();
+          var obj = ex || { id: 'ln_' + Date.now(), type: 'loan' };
+          obj.title = title; obj.principal = P; obj.totalMonths = n; obj.interestRate = rt;
+          obj.paidMonths = pm; obj.monthlyInstallment = inst; obj.earlyPayoff = ear;
+          obj.baseEarlyPayoff = ear; obj.basePaidMonths = pm; obj.manualEarly = true;
+          obj.customDailyLateFee = dl; obj.nextDueDate = dueIso; obj.day = anchorDay; obj.note = nt;
+          if (!ex) app.data.obligations.push(obj);
+        } else if (tp === 'card' || tp === 'kmh') {
+          var debt = pos(document.getElementById('o_debt').value);
+          var rt2 = r2(document.getElementById('o_rate').value);
+          var obj2 = ex || { id: tp + '_' + Date.now(), type: tp, minRate: 0.2, statementDay: 19, paidThisCycle: 0 };
+          obj2.title = title; obj2.totalDebt = debt; obj2.statementDebt = debt;
+          obj2.interestRate = rt2; obj2.nextDueDate = dueIso; obj2.day = anchorDay;
+          if (tp === 'kmh') obj2.minAmount = pos(document.getElementById('o_minA').value);
+          else obj2.customMin = pos(document.getElementById('o_cMin').value);
+          if (!ex) app.data.obligations.push(obj2);
+        } else {
+          var amt = pos(document.getElementById('o_amt').value);
+          var nt2 = document.getElementById('o_note').value.trim();
+          var obj3 = ex || { id: tp + '_' + Date.now(), type: tp };
+          obj3.title = title; obj3.amount = amt; obj3.nextDueDate = dueIso; obj3.day = anchorDay; obj3.note = nt2;
+          if (!ex) app.data.obligations.push(obj3);
+        }
+        saveState(); closeSheet(); render(); toast('Kayıt güncellendi ✓');
+      });
+    }
+
+    // AYARLAR MODALI
+    function openSettingsSheet() {
+      openSheet('⚙️ Ayarlar — Kişisel Finans v0.4', '' +
+        '<button class="card row-between" data-action="sync-time" style="text-align:left;"><div><strong>🌐 Çevrimiçi Tarihi & Saati Şimdi Eşitle</strong><div class="item-sub">İstanbul sunucu saatini çekip gecikme günlerini günceller</div></div><span>›</span></button>' +
+        '<button class="card row-between" data-action="open-reminders" style="text-align:left;"><div><strong>🔔 Ödeme & Gecikme Bildirimlerini Aç</strong><div class="item-sub">7 günden az kalan ve günü geçen ödemeleri listeler</div></div><span>›</span></button>' +
+        '<button class="card row-between" data-action="export-json" style="text-align:left;"><div><strong>⬇ Yedek Dosyası İndir (.JSON)</strong><div class="item-sub">Tüm kasa, harcama, aktivite ve kredi verilerinizi yedekler</div></div><span>›</span></button>' +
+        '<button class="card row-between" data-action="import-json" style="text-align:left;"><div><strong>⬆ Yedek Dosyası Yükle</strong><div class="item-sub">Daha önce indirilen JSON yedeğini geri yükler</div></div><span>›</span></button>' +
+        '<button class="card row-between" data-action="reset-data" style="text-align:left;"><div><strong style="color:var(--red);">↺ Başlangıç Verilerime Sıfırla (v0.4)</strong><div class="item-sub">Maaş 15\'i (121.650 ₺), 4 kredi, kart, KMH ve 8 faturaya döner</div></div><span>›</span></button>');
+    }
+
+    /* =====================================================================
+       10. ONAY DİYALOĞU, TOAST, KOPYALAMA VE EVENT DELEGATION
+       ===================================================================== */
+    function askConfirm(title, desc, okText, fn) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      document.getElementById('confirmOkBtn').textContent = okText || 'Onayla';
+      app.confirmFn = fn;
+      document.getElementById('confirmOverlay').classList.add('open');
+    }
+    function closeConfirm() {
+      document.getElementById('confirmOverlay').classList.remove('open');
+      app.confirmFn = null;
+    }
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+    }
+
+    function rotateQuote() {
+      app.quoteIdx = (app.quoteIdx + 1) % QUOTES.length;
+      var qEl = document.getElementById('quoteText');
+      if (qEl) qEl.textContent = '“' + QUOTES[app.quoteIdx] + '”';
+    }
+
+    function copyStatementText() {
+      var ym = app.data.selectedStatementYm || getIstanbulParts().ym;
+      var st = buildStatementData(ym);
+      var lines = [
+        'KİŞİSEL FİNANS v0.4 — ' + formatYmTR(ym).toUpperCase() + ' EKSTRESİ',
+        '----------------------------------------',
+        'Mevcut Kasa: ' + fmt(app.data.kasaBalance),
+        'Tahsil Edilen Gelir: +' + fmt(st.incSum),
+        'Fatura & Kira Ödemeleri: -' + fmt(st.billSum),
+        'Kredi & Borç Ödemeleri: -' + fmt(st.debtSum) + (st.lateFeePaidSum > 0 ? ' (Gecikme Faizi: ' + fmt(st.lateFeePaidSum) + ')' : ''),
+        'Günlük Harcamalar: -' + fmt(st.expSum),
+        'Aktiviteler (' + st.actsDone.length + ' tamamlanan): -' + fmt(st.actSum),
+        'Net Dönem Farkı: ' + fmt(st.netDiff),
+        '----------------------------------------',
+        'NEREYE NE HARCADIM:'
+      ];
+      for (var i = 0; i < st.catArr.length; i++) {
+        lines.push('• ' + st.catArr[i].label + ': ' + fmt(st.catArr[i].amount) + ' (%' + st.catArr[i].pct + ')');
+      }
+      var ta = document.getElementById('copyHelper');
+      ta.value = lines.join('\n');
+      ta.select();
+      try { document.execCommand('copy'); toast('Ekstre metni panoya kopyalandı 📋'); }
+      catch (e) { toast('Kopyalama desteklenmiyor'); }
+    }
+
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-action');
+      var id = btn.getAttribute('data-id');
+
+      if (act === 'backdrop-close') { if (e.target.id === 'sheetOverlay') closeSheet(); return; }
+      if (act === 'close-sheet') { closeSheet(); return; }
+      if (act === 'cancel-confirm') { closeConfirm(); return; }
+      if (act === 'accept-confirm') { var fn = app.confirmFn; closeConfirm(); if (typeof fn === 'function') fn(); return; }
+
+      if (act === 'next-quote') { rotateQuote(); return; }
+      if (act === 'open-reminders') { openRemindersModal(); return; }
+      if (act === 'open-settings') { openSettingsSheet(); return; }
+      if (act === 'sync-time') { closeSheet(); syncOnlineTime(true); return; }
+      if (act === 'toggle-theme') {
+        var dark = document.documentElement.classList.toggle('dark');
+        SafeStore.set(THEME_KEY, dark ? 'dark' : 'light');
+        render(); return;
+      }
+
+      if (act === 'switch-tab') { app.tab = btn.getAttribute('data-tab') || 'summary'; window.scrollTo(0, 0); render(); return; }
+      if (act === 'go-activities') { app.tab = 'daily'; app.dailySub = 'activities'; render(); return; }
+      if (act === 'daily-sub') { app.dailySub = btn.getAttribute('data-sub') || 'expenses'; render(); return; }
+      if (act === 'stmt-sub') { app.stmtSub = btn.getAttribute('data-sub') || 'report'; render(); return; }
+      if (act === 'filter-ob') { app.obFilter = btn.getAttribute('data-filter') || 'all'; app.tab = 'obligations'; render(); return; }
+      if (act === 'filter-exp-cat') { app.expCatFilter = btn.getAttribute('data-cat') || 'all'; render(); return; }
+
+      if (act === 'kasa-modal') { openKasaModal(btn.getAttribute('data-mode')); return; }
+      if (act === 'open-expense-modal') { openExpenseModal(null, null); return; }
+      if (act === 'quick-exp') {
+        openExpenseModal(null, {
+          cat: btn.getAttribute('data-cat'),
+          amt: btn.getAttribute('data-amt'),
+          title: btn.getAttribute('data-title')
+        });
+        return;
+      }
+      if (act === 'edit-exp') { openExpenseModal(id, null); return; }
+      if (act === 'del-exp') {
+        var ex = app.data.expenses.find(function(x) { return x.id === id; });
+        if (!ex) return;
+        askConfirm('Harcamayı Sil', ex.title + ' (' + fmt(ex.amount) + ') silinsin ve tutar iade edilsin mi?', 'Sil', function() {
+          if (ex.source === 'kasa') app.data.kasaBalance = r2(app.data.kasaBalance + pos(ex.amount));
+          app.data.expenses = app.data.expenses.filter(function(x) { return x.id !== id; });
+          saveState(); render(); toast('Harcama silindi');
+        });
+        return;
+      }
+
+      if (act === 'open-activity-modal') { openActivityModal(null); return; }
+      if (act === 'edit-activity') { openActivityModal(id); return; }
+      if (act === 'complete-activity') { openCompleteActivityModal(id); return; }
+      if (act === 'del-activity') {
+        app.data.activities = app.data.activities.filter(function(x) { return x.id !== id; });
+        saveState(); render(); toast('Aktivite silindi'); return;
+      }
+
+      if (act === 'jump-pay') {
+        closeSheet();
+        app.tab = 'obligations'; app.obFilter = 'all'; render();
+        openPayObligationModal(id, false);
+        return;
+      }
+      if (act === 'pay-modal') { openPayObligationModal(id, btn.getAttribute('data-custom') === '1'); return; }
+      if (act === 'open-market') { openMarketModal(btn.getAttribute('data-mode')); return; }
+      if (act === 'add-personal') { openObligationModal(null, 'personal'); return; }
+      if (act === 'add-obligation') { openObligationModal(null, 'bill'); return; }
+      if (act === 'edit-ob') { openObligationModal(id, null); return; }
+      if (act === 'del-ob') {
+        askConfirm('Kaydı Sil', 'Bu ödeme/borç kaydını silmek istiyor musunuz?', 'Sil', function() {
+          app.data.obligations = app.data.obligations.filter(function(x) { return x.id !== id; });
+          saveState(); render(); toast('Kayıt silindi');
+        });
+        return;
+      }
+      if (act === 'step-loan') {
+        var ln = app.data.obligations.find(function(x) { return x.id === id; });
+        if (!ln) return;
+        var dir = parseInt(btn.getAttribute('data-dir'), 10) || 0;
+        var nPaid = Math.min(ln.totalMonths, Math.max(0, (parseInt(ln.paidMonths, 10) || 0) + dir));
+        if (dir > 0 && nPaid > ln.paidMonths) ln.nextDueDate = advanceIsoByOneMonth(ln.nextDueDate, ln.day);
+        ln.paidMonths = nPaid; ln.manualEarly = false;
+        saveState(); render(); toast('Taksit sayacı: ' + nPaid + '/' + ln.totalMonths);
+        return;
+      }
+      if (act === 'early-close-loan') {
+        var eln = app.data.obligations.find(function(x) { return x.id === id; });
+        if (!eln) return;
+        var elv = evalLoan(eln);
+        askConfirm('Krediyi Erken Kapat', eln.title + ' kredisini ' + fmt(elv.earlyPayoff) + ' ödeyerek kapatmak ve +' + fmt(elv.interestSaved) + ' faiz silmek istiyor musunuz? (Kasa\'dan düşülür)', 'Erken Kapat', function() {
+          app.data.kasaBalance = r2(app.data.kasaBalance - elv.earlyPayoff);
+          addLedgerEntry({ kind: 'debt', title: '🏦 Erken Kapama: ' + eln.title, amount: elv.earlyPayoff, lateFee: elv.accruedLateFee, viaKasa: true });
+          eln.paidMonths = eln.totalMonths;
+          saveState(); render(); toast('Kredi erken kapatıldı! 🎉');
+        });
+        return;
+      }
+      if (act === 'card-rate') {
+        var cOb = app.data.obligations.find(function(x) { return x.id === id; });
+        if (cOb) { cOb.minRate = parseFloat(btn.getAttribute('data-rate')) || 0.2; cOb.customMin = 0; saveState(); render(); toast('Asgari oran güncellendi'); }
+        return;
+      }
+
+      if (act === 'open-overtime') { openOvertimeModal(id); return; }
+      if (act === 'add-income') { openIncomeModal(null); return; }
+      if (act === 'edit-inc') { openIncomeModal(id); return; }
+      if (act === 'del-inc') {
+        askConfirm('Geliri Sil', 'Bu gelir kalemini silmek istiyor musunuz?', 'Sil', function() {
+          app.data.incomes = app.data.incomes.filter(function(x) { return x.id !== id; });
+          saveState(); render(); toast('Gelir silindi');
+        });
+        return;
+      }
+      if (act === 'receive-inc') {
+        var inc = app.data.incomes.find(function(x) { return x.id === id; });
+        if (!inc) return;
+        var curYm = getIstanbulParts().ym;
+        if (inc.receivedYm === curYm) {
+          inc.receivedYm = '';
+          app.data.kasaBalance = r2(app.data.kasaBalance - pos(inc.amount));
+          toast('Gelir geri alındı, Kasa güncellendi');
+        } else {
+          inc.receivedYm = curYm;
+          app.data.kasaBalance = r2(app.data.kasaBalance + pos(inc.amount));
+          addLedgerEntry({ kind: 'income', title: '💰 ' + inc.title, amount: pos(inc.amount), viaKasa: true });
+          toast('+' + fmt(inc.amount) + ' Kasa\'ya eklendi ✓');
+        }
+        saveState(); render(); return;
+      }
+
+      if (act === 'apply-sim') {
+        var sInp = document.getElementById('simCashInput');
+        if (sInp) { app.data.simCash = pos(sInp.value); saveState(); render(); }
+        return;
+      }
+      if (act === 'print-statement') { window.print(); return; }
+      if (act === 'copy-statement') { copyStatementText(); return; }
+
+      if (act === 'export-json') {
+        var blob = new Blob([JSON.stringify(app.data, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'kisisel-finans-v04-yedek.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url); toast('Yedek dosyası indirildi'); return;
+      }
+      if (act === 'import-json') { document.getElementById('importFile').click(); return; }
+      if (act === 'reset-data') {
+        closeSheet();
+        askConfirm('Verileri Sıfırla', 'Tüm kayıtlar başlangıç tablonuza (Maaş 15\'i, 4 kredi, kart, KMH ve 8 fatura) döndürülsün mü?', 'Sıfırla', function() {
+          app.data = getDefaultData(); saveState(); render(); toast('Başlangıç verilerine sıfırlandı');
+        });
+      }
+    });
+
+    document.getElementById('importFile').addEventListener('change', function(e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(ev) {
+        try {
+          var p = JSON.parse(ev.target.result);
+          if (p && Array.isArray(p.incomes) && Array.isArray(p.obligations)) {
+            app.data = p; saveState(); closeSheet(); render(); toast('Yedek başarıyla yüklendi ✓');
+          }
+        } catch (err) { toast('Geçersiz yedek dosyası'); }
+        e.target.value = '';
+      };
+      rd.readAsText(f);
+    });
+
+    /* =====================================================================
+       11. ANINDA BAŞLATMA (AĞ BEKLEMEDEN) + HER GİRİŞTE HATIRLATMA PENCERESİ
+       ===================================================================== */
+    function boot() {
+      try {
+        var savedTheme = SafeStore.get(THEME_KEY);
+        var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && sysDark)) {
+          document.documentElement.classList.add('dark');
+        }
+        loadState();
+        updateClockDOM();
+        render();
+
+        // Canlı saniye sayacı ve 8 saniyede bir değişen kısa motive edici sözler
+        setInterval(updateClockDOM, 1000);
+        setInterval(rotateQuote, 8000);
+
+        // Arka planda asenkron çevrimiçi İstanbul saati senkronizasyonu
+        syncOnlineTime(false);
+
+        // UYGULAMAYA HER GİRİŞTE: Geciken veya 7 günden az kalan ödemeler için otomatik uyarı penceresi
+        setTimeout(function() {
+          if (!app.startupAlertShown) {
+            app.startupAlertShown = true;
+            var alerts = getAlerts();
+            if (alerts.totalCount > 0) {
+              openRemindersModal();
+            }
+          }
+        }, 350);
+      } catch (err) {
+        var v = document.getElementById('mainView');
+        if (v) v.innerHTML = '<div class="card"><strong style="color:var(--red);">Başlatma Hatası:</strong> ' + esc(err.message || String(err)) + '</div>';
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  })();
+  </script>
+</body>
+</html>
